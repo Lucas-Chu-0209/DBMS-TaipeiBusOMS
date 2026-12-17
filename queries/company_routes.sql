@@ -11,7 +11,7 @@ SET @company_id = 1;
 SELECT DISTINCT
     l.line_id,
     l.name
-FROM lines l
+FROM `lines` l
 JOIN routes r
     ON l.line_id = r.line_id
 WHERE r.company_id = @company_id
