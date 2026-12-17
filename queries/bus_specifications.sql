@@ -1,3 +1,4 @@
+-- Query Level: 簡單 (Simple)
 -- NULL 表示不限制該條件。
 SET @license_plate   = NULL;  -- 例如 'ABC-1234'，請換成資料庫中的車牌
 SET @powertrain_type = NULL;  -- 'electric'、'gasoline'、'diesel'、'hybrid'

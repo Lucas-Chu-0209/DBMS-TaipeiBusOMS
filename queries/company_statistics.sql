@@ -1,3 +1,4 @@
+-- Query Level: 進階 (Advanced)
 -- Query 03: Company Statistics
 -- Purpose: Retrieve operational statistics for all companies
 --          within a specified time range.

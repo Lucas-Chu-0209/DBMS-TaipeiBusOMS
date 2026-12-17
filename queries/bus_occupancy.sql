@@ -1,3 +1,4 @@
+-- Query Level: 進階 (Advanced)
 -- Query 01: Bus Occupancy
 -- Purpose: Check the current occupancy of a specific bus
 -- Input: bus_id

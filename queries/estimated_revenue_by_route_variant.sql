@@ -1,3 +1,4 @@
+-- Query Level: 簡單 (Simple)
 SET @line_id = 10;
 SET @route_id = 1;
 SET @from_at = '2026-12-05 08:00:00';

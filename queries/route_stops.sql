@@ -1,3 +1,4 @@
+-- Query Level: 簡單 (Simple)
 -- Query 02: Route Stops
 -- Purpose: Retrieve all bus stops and their locations
 --          for a specific bus line.

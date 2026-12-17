@@ -1,3 +1,4 @@
+-- Query Level: 中等 (Medium)
 SET @station_id = 1;
 SET @stop_id = 1;
 

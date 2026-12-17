@@ -1,3 +1,4 @@
+-- Query Level: 簡單 (Simple)
 SET SESSION time_zone = '+08:00';
 
 -- 每次查詢只修改這裡的輸入值。

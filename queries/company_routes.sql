@@ -1,3 +1,4 @@
+-- Query Level: 簡單 (Simple)
 -- Query 04: Company Routes
 -- Purpose: Retrieve all bus lines operated by
 --          a specific bus company.

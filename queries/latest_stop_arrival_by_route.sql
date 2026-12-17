@@ -1,3 +1,4 @@
+-- Query Level: 進階 (Advanced)
 -- 指定公車路線。NULL 表示包含該路線的所有變體。
 SET @line_id = 10;
 SET @route_id = NULL;

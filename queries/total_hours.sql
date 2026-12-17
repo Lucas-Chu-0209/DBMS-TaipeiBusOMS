@@ -1,3 +1,4 @@
+-- Query Level: 簡單 (Simple)
 # 選取特定司機及特定時段
 SET @driver_id = 1; 
 SET @start_date = '2026-12-01'; 
