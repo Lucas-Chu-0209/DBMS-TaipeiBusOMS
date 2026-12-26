@@ -10,6 +10,12 @@
 \usepackage{longtable}
 \usepackage{float}
 \usepackage{enumitem}
+\usepackage{etoolbox}
+
+% Disable red error boxes in minted code blocks
+\newcommand{\dontdofcolorbox}{\renewcommand{\fcolorbox}[4][]{##4}}
+\AtBeginEnvironment{minted}{\dontdofcolorbox}
+\AtBeginEnvironment{vscode}{\dontdofcolorbox}
 
 \tcbuselibrary{minted, skins, breakable}
 \geometry{a4paper, top=3cm, bottom=3cm, left=2cm, right=2cm}
@@ -129,5 +135,6 @@
     \end{tcbclipinterior}
   },
   listing only,
-  left=8mm
+  left=8mm,
+  before upper={\dontdofcolorbox}
 }

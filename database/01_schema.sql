@@ -1,18 +1,3 @@
--- =============================================================================
--- Taipei Bus Transit DBMS — MySQL 9.7.4 Initialization Schema
--- =============================================================================
--- Notes:
---   1. Designed for MySQL 9.7.4. Because MySQL does not have a native `uuid`
---      column type, the 11 `uuid` columns from `raw_original_schema.sql` are
---      stored as human-readable `char(36)` (36-char hyphenated UUID strings).
---   2. Uses UTF-8 (`utf8mb4` / `utf8mb4_0900_ai_ci`) so Traditional Chinese
---      Taipei station and route names store and sort cleanly.
---   3. Nullable `timestamp` columns in `driver_shifts` and `trips` explicitly
---      declare `NULL DEFAULT NULL` so unclosed shifts/active trips stay NULL.
---   4. `lines` is a reserved SQL keyword in MySQL and must ALWAYS be wrapped
---      in backticks (`lines`).
--- =============================================================================
-
 SET NAMES utf8mb4;
 
 CREATE TABLE `companies` (
@@ -180,14 +165,14 @@ CREATE TABLE `bus_arrivals` (
   PRIMARY KEY (`trip_id`, `stop_order`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- Supporting composite unique indexes for multi-column foreign keys
+
 CREATE UNIQUE INDEX `routes_index_0` ON `routes` (`line_id`, `route_id`, `buffer_start_stop_order_id`);
 
 CREATE UNIQUE INDEX `routes_index_1` ON `routes` (`line_id`, `route_id`, `buffer_end_stop_order_id`);
 
 CREATE UNIQUE INDEX `trips_index_2` ON `trips` (`trip_id`, `line_id`, `route_id`);
 
--- Foreign Key Constraints (26 total)
+
 ALTER TABLE `bus_models` ADD FOREIGN KEY (`bus_brand_id`) REFERENCES `bus_brands` (`bus_brand_id`) ON DELETE RESTRICT;
 
 ALTER TABLE `buses` ADD FOREIGN KEY (`bus_model_id`) REFERENCES `bus_models` (`bus_model_id`) ON DELETE RESTRICT;
