@@ -1,0 +1,37 @@
+# Course materials
+coursefiles/
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.listing
+*.lof
+*.log
+*.lot
+*.nav
+*.out
+*.pyg
+*.snm
+*.synctex.gz
+*.synctex(busy)
+*.toc
+*.xdv
+_minted*/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.env

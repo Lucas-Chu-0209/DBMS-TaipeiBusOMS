@@ -1,0 +1,284 @@
+Project project_name {
+  database_type: 'MySQL'
+  Note: 'Description of the project'
+}
+
+enum city{
+  taipei
+  newtaipei
+  keelung
+}
+
+enum route_type {
+  main
+  shuttle
+  express
+  detour
+}
+enum powertrain_type {
+  gasoline
+  diesel
+  hybrid
+  electric
+}
+
+enum vehicle_class {
+  a
+  b
+  c
+  d
+}
+
+enum complaint_status {
+  pending
+  investigating
+  resolved
+  dismissed
+}
+
+Table companies {
+  company_id int [pk, increment]
+  name varchar(150) [not null]
+  owner_name varchar(50) [not null]
+  city city [not null]
+}
+
+Table buses {
+  bus_id uuid [pk]
+  company_id int [not null]
+  bus_model_id uuid [not null]
+  license_plate varchar(10)
+}
+
+Table drivers {
+  driver_id uuid [pk]
+  company_id int [not null]
+  name varchar(50) [not null]
+  national_id varchar(10) [not null, unique]
+  hire_date date [not null]
+}
+
+Table driver_shifts {
+  driver_id uuid [not null]
+  driver_shift_id int [not null]
+  scheduled_clock_in_time timestamp
+  scheduled_clock_out_time timestamp
+  clock_in_time timestamp
+  clock_out_time timestamp 
+
+  indexes {
+    (driver_id, driver_shift_id) [pk]
+  }
+}
+
+Table lines {
+  line_id int [pk, increment]
+  name varchar(20) [not null]
+}
+
+Table routes {
+  line_id int [not null]
+  route_id int [not null]
+  company_id int [not null]
+  route_type route_type [not null]
+  buffer_start_stop_order_id int 
+  buffer_end_stop_order_id int
+  is_outbound bool [not null]
+
+  indexes {
+    (line_id, route_id) [pk]
+    (line_id, route_id, buffer_start_stop_order_id) [unique]
+    (line_id, route_id, buffer_end_stop_order_id) [unique]
+  }
+}
+
+Table stations {
+  station_id int [pk, increment]
+  name varchar(20) [not null]
+}
+
+Table stops {
+  station_id int [not null]
+  stop_id int [not null]
+  longitude decimal(10,6) [not null]
+  latitude decimal(10,6) [not null]
+
+  indexes {
+    (station_id, stop_id) [pk]
+  }
+}
+
+Table route_stop_orders {
+  line_id int [not null]
+  route_id int [not null]
+  stop_order int [not null]
+  station_id int [not null]
+  stop_id int [not null]
+
+  indexes {
+    (line_id, route_id, stop_order) [pk]
+  }
+}
+
+Table trips {
+  trip_id int [pk, increment]
+  line_id int [not null]
+  route_id int [not null]
+  bus_id uuid [not null]
+  driver_id uuid [not null]
+  driver_shift_id int [not null]
+  scheduled_start_time timestamp
+  scheduled_end_time timestamp
+  actual_start_time timestamp
+  actual_end_time timestamp
+
+  indexes {
+    (trip_id, line_id, route_id) [unique]
+  }
+}
+
+Table smart_card_types {
+  card_type_id int [pk, increment]
+  identity_type varchar(10) [not null]
+  base_fare decimal(10,2) [not null]
+  issuer_name varchar(150) [not null]
+}
+
+Table smart_card {
+  card_id uuid [pk]
+  card_type_id int [not null]
+}
+
+Table passenger_rides {
+  ride_id int [pk, increment]
+  card_id uuid [not null]
+  trip_id int [not null]
+
+  line_id int [not null]
+  route_id int [not null]
+  board_stop_order int [not null]
+  alight_stop_order int
+}
+
+Table bus_models {
+  bus_model_id uuid [pk]
+  bus_brand_id uuid [not null]
+  allow_highway bool [not null]
+  allow_elevated_road bool [not null]
+  height_metres decimal(4,2) [not null]
+  width_metres decimal(4,2) [not null]
+  length_metres decimal(4,2) [not null]
+  is_low_deck bool [not null]
+  standing_capacity int [not null]
+  seating_capacity int [not null]
+  powertrain_type powertrain_type [not null]
+  vehicle_class vehicle_class [not null]
+}
+
+Table bus_brands {
+  bus_brand_id uuid [pk]
+  name varchar(150) [not null]
+}
+
+Table passenger_complaints {
+ complaint_id int [pk, increment]
+ trip_id int [not null]
+ content text [not null]
+ status complaint_status [not null]
+}
+
+Table accident_records {
+  accident_id int [pk, increment]
+  trip_id int [not null]
+  description text [not null]
+}
+
+Table driver_violations {
+  violation_id int [pk, increment]
+  trip_id int [not null]
+  description text [not null]
+  penalty_points int [not null]
+  fine_amount decimal(10,2) [not null]
+} 
+
+Table bus_locations {
+  trip_id int [not null]
+  location_id int [not null]
+  time timestamp [not null]
+  longitude decimal(10,6) [not null]
+  latitude decimal(10,6) [not null]
+  heading_degree decimal(5,2) [not null]
+
+  indexes {
+    (trip_id,location_id) [pk]
+  }
+}
+
+Table bus_arrivals {
+  trip_id int [not null]
+  line_id int [not null]
+  route_id int [not null]
+  stop_order int [not null]
+  time timestamp [not null]
+
+  indexes {
+    (trip_id, stop_order) [pk]
+  }
+}
+
+
+
+
+Ref: bus_brands.bus_brand_id <? bus_models.bus_brand_id [verb: "manufactures", delete: restrict]
+Ref: bus_models.bus_model_id <? buses.bus_model_id [verb: "has", delete: restrict]
+
+Ref: companies.company_id  <? buses.company_id [verb: "operates", delete: restrict]
+
+
+
+Ref: companies.company_id <? drivers.company_id [verb: "employs", delete: restrict]
+
+Ref: drivers.driver_id <? driver_shifts.driver_id [verb: "takes", delete: restrict]
+
+Ref: driver_shifts.(driver_id,driver_shift_id) <? trips.(driver_id,driver_shift_id) [verb: "takes", delete: restrict]
+
+Ref: stations.station_id <? stops.station_id [verb: "includes", delete: restrict]
+
+Ref: smart_card_types.card_type_id <? smart_card.card_type_id [verb: "has", delete: restrict]
+
+
+Ref: lines.line_id < routes.line_id   [verb: "includes", delete: restrict]
+
+Ref: companies.company_id <? routes.company_id  [verb: "operates", delete: restrict]
+
+Ref: routes.(line_id,route_id) < route_stop_orders.(line_id, route_id)  [verb: "includes", delete: restrict]
+
+
+
+Ref: stops.(station_id, stop_id) < route_stop_orders.(station_id, stop_id) [verb: "includes", delete: restrict]
+
+Ref: route_stop_orders.(line_id,route_id,stop_order) ?-? routes.(line_id,route_id, buffer_start_stop_order_id) [verb: "is", delete: restrict]
+
+Ref: route_stop_orders.(line_id,route_id,stop_order) ?-? routes.(line_id,route_id, buffer_end_stop_order_id) [verb: "is", delete: restrict]
+
+Ref: routes.(line_id,route_id) <? trips.(line_id,route_id) [verb: "has", delete: restrict]
+
+Ref: smart_card.card_id <? passenger_rides.card_id [verb: "has", delete: restrict]
+
+
+Ref: buses.bus_id <? trips.bus_id [verb: "takes", delete: restrict]
+
+Ref: trips.trip_id <? bus_locations.trip_id [verb: "has", delete: restrict]
+
+Ref: route_stop_orders.(line_id,route_id,stop_order) <? passenger_rides.(line_id,route_id,board_stop_order) [verb: "has", delete: restrict]
+Ref: route_stop_orders.(line_id,route_id,stop_order) ?<? passenger_rides.(line_id,route_id,alight_stop_order) [verb: "has", delete: restrict]
+Ref: trips.(trip_id, line_id, route_id) <? passenger_rides.(trip_id, line_id, route_id) [verb: "has", delete: restrict]
+Ref: trips.(trip_id, line_id, route_id) <? bus_arrivals.(trip_id, line_id, route_id) [verb: "has", delete: restrict]
+
+Ref: route_stop_orders.(line_id,route_id,stop_order) <? bus_arrivals.(line_id,route_id,stop_order) [verb: "has", delete: restrict]
+
+Ref: trips.trip_id <? passenger_complaints.trip_id [verb: "has", delete: restrict]
+
+Ref: trips.trip_id <? driver_violations.trip_id [verb: "has", delete: restrict]
+
+Ref: trips.trip_id <? accident_records.trip_id [verb: "has", delete: restrict]

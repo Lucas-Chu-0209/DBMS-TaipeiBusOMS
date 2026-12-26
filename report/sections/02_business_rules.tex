@@ -1,0 +1,228 @@
+% !TEX root = ../main.tex
+\section{Business Rules}
+
+\subsection{Definitions}
+\begin{enumerate}
+  \item 客運公司 (\texttt{company})——以營利為目的，管理和運營公車之商業實體
+  \begin{enumerate}[label=\alph*.]
+    \item 客運公司ID (\texttt{company\_id})
+    \item 名稱 (\texttt{name})
+    \item 負責人 (\texttt{owner\_name})
+    \item 縣市 (\texttt{city})
+  \end{enumerate}
+
+  \item 公車 (\texttt{buses})——提供大眾運輸服務之公路大型載客車輛
+  \begin{enumerate}[label=\alph*.]
+    \item 公車ID (\texttt{bus\_id})
+    \item 客運公司ID (\texttt{company\_id})
+    \item 公車型號ID (\texttt{bus\_model\_id})
+    \item 車牌號碼 (\texttt{license\_plate})
+  \end{enumerate}
+
+  \item 駕駛長 (\texttt{drivers})——駕駛前項載具之人員
+  \begin{enumerate}[label=\alph*.]
+    \item 駕駛長ID (\texttt{driver\_id})
+    \item 客運公司ID (\texttt{company\_id})
+    \item 姓名 (\texttt{name})
+    \item 身分證字號 (\texttt{national\_id})
+    \item 入職時間 (\texttt{hire\_date})
+  \end{enumerate}
+
+  \item 公車路線 (\texttt{lines})——以一名稱或代碼供乘客辨認之路線，例如「266」「285」「685」「中山幹線」「208」
+  \begin{enumerate}[label=\alph*.]
+    \item 公車路線ID (\texttt{line\_id})
+    \item 名稱 (\texttt{name})
+  \end{enumerate}
+
+  \item 公車動線 (\texttt{routes})——前項公車路線行駛之實際動線，例如「266正線去程」「266正線返程」「685主線去程」「685經吉林路去程」「208直達車去程」「208區間車返程」「208正線去程」
+  \begin{enumerate}[label=\alph*.]
+    \item 公車路線ID (\texttt{line\_id})
+    \item 公車動線ID (\texttt{route\_id})
+    \item 緩衝區起點公車動線停靠點順序ID (\texttt{buffer\_start\_stop\_order\_id})
+    \item 緩衝區終點公車動線停靠點順序ID (\texttt{buffer\_end\_stop\_order\_id})
+    \item 類型（正線、區間、直達、繞駛）(\texttt{route\_type})
+    \item 是否去程 (\texttt{is\_outbound})
+  \end{enumerate}
+
+  \item 公車動線停靠點順序 (\texttt{route\_stop\_orders})——前項動線之停靠點和順序之關係，例如「台電大樓是1號公車去程的第16站」「捷運公館站是1號公車去程的第17站」「捷運公館站是284號公車去程的第63站」
+  \begin{enumerate}[label=\alph*.]
+    \item 公車動線ID (\texttt{line\_id})
+    \item 公車停靠點ID (\texttt{route\_id})
+    \item 順序 (\texttt{stop\_id})
+  \end{enumerate}
+
+  \item 公車停靠站 (\texttt{stations})——以一名稱供乘客辨認之停靠站，例如「台北車站（忠孝）」「台北車站（承德）」「仁愛林森路口」「台大醫院」
+  \begin{enumerate}[label=\alph*.]
+    \item 公車停靠站ID (\texttt{station\_id})
+    \item 名稱 (\texttt{name})
+  \end{enumerate}
+
+  \item 公車停靠點 (\texttt{stops})——前項停靠站之實際停靠點，例如「台北車站（忠孝）近M6出口處之停靠點」「台北車站（忠孝）近新光之停靠點」「台大醫院近西址之停靠點」「台大醫院近醫學院之停靠點」
+  \begin{enumerate}[label=\alph*.]
+    \item 公車停靠站ID (\texttt{station\_id})
+    \item 公車停靠點ID (\texttt{stop\_id})
+    \item 經度 (\texttt{longitude})
+    \item 緯度 (\texttt{latitude})
+  \end{enumerate}
+
+  \item 車次 (\texttt{trip})——公車動線之實際行駛之車次，本項係指一次公車發車行駛一公車動線之紀錄，並指派一名駕駛長（以駕駛長之排班紀錄之）駕駛一公車，例如「早上8點黃某駕駛長駕駛車牌號碼EAL--1615之公車行駛284號去程之動線」
+  \begin{enumerate}[label=\alph*.]
+    \item 車次ID (\texttt{trip\_id})
+    \item 公車動線ID (\texttt{line\_id})
+    \item 公車ID (\texttt{bus\_id})
+    \item 駕駛長ID (\texttt{driver\_id})
+    \item 駕駛長排班ID (\texttt{driver\_shift\_id})
+    \item 預計起始時間 (\texttt{scheduled\_start\_time})
+    \item 預計結束時間 (\texttt{scheduled\_end\_time})
+    \item 實際起始時間 (\texttt{actual\_start\_time})
+    \item 實際結束時間 (\texttt{actual\_end\_time})
+  \end{enumerate}
+
+  \item 駕駛長排班——駕駛長進公司打卡開始上班及下班打卡之紀錄
+  \begin{enumerate}[label=\alph*.]
+    \item 駕駛長排班ID (\texttt{driver\_shift\_id})
+    \item 駕駛長ID (\texttt{driver\_id})
+    \item 預計開始時間 (\texttt{scheduled\_clock\_in\_time})
+    \item 預計結束時間 (\texttt{scheduled\_clock\_out\_time})
+    \item 實際開始時間 (\texttt{clock\_in\_time})
+    \item 實際結束時間 (\texttt{clock\_out\_time})
+  \end{enumerate}
+
+  \item 違規紀錄 (\texttt{driver\_violations})——駕駛行為違反交通規則或公司規章之紀錄
+  \begin{enumerate}[label=\alph*.]
+    \item 違規紀錄ID (\texttt{violation\_id})
+    \item 車次ID (\texttt{trip\_id})
+    \item 違規事實 (\texttt{description})
+    \item 違規計點 (\texttt{penalty\_points})
+    \item 違規裁罰 (\texttt{fine\_amount})
+  \end{enumerate}
+
+  \item 客訴紀錄——民眾投訴之紀錄
+  \begin{enumerate}[label=\alph*.]
+    \item 客訴紀錄ID (\texttt{complaint\_id})
+    \item 車次ID (\texttt{trip\_id})
+    \item 客訴事實 (\texttt{content})
+    \item 處理狀態 (\texttt{status})
+  \end{enumerate}
+
+  \item 事故紀錄——公車車禍事故紀錄
+  \begin{enumerate}[label=\alph*.]
+    \item 事故紀錄ID (\texttt{accident\_id})
+    \item 車次ID (\texttt{trip\_id})
+    \item 事故事實 (\texttt{description})
+  \end{enumerate}
+
+  \item 電子票證種類
+  \begin{enumerate}[label=\alph*.]
+    \item 電子票證種類ID (\texttt{card\_type\_id})
+    \item 身分別 (\texttt{identity\_type})
+    \item 一段票費用 (\texttt{base\_fare})
+    \item 發卡公司 (\texttt{issuer\_name})
+  \end{enumerate}
+
+  \item 電子票證
+  \begin{enumerate}[label=\alph*.]
+    \item 電子票證ID (\texttt{card\_id})
+    \item 電子票證種類ID (\texttt{card\_type\_id})
+  \end{enumerate}
+
+  \item 乘坐紀錄——乘客搭乘之紀錄
+  \begin{enumerate}[label=\alph*.]
+    \item 乘坐紀錄ID (\texttt{ride\_id})
+    \item 電子票證ID (\texttt{card\_id})
+    \item 車次ID (\texttt{trip\_id})
+    \item 停靠點ID（上車站點）(\texttt{board\_stop\_order})
+    \item 停靠點ID（下車站點）(\texttt{alight\_stop\_order})
+  \end{enumerate}
+
+  \item 歷史到站紀錄——某一車次之公車行駛至某站牌位之時間紀錄
+  \begin{enumerate}[label=\alph*.]
+    \item 站牌位ID (\texttt{stop\_order})
+    \item 車次ID (\texttt{trip\_id})
+    \item 時間 (\texttt{time})
+  \end{enumerate}
+
+  \item 定位紀錄——某一車次之公車在該時間之位置資訊，此為行駛中公車定時上傳之資訊。
+  \begin{enumerate}[label=\alph*.]
+    \item 車次ID (\texttt{trip\_id})
+    \item 定位ID (\texttt{location\_id})
+    \item 時間 (\texttt{time})
+    \item 經度 (\texttt{longitude})
+    \item 緯度 (\texttt{latitude})
+    \item 方位 (\texttt{heading\_degree})
+  \end{enumerate}
+
+  \item 公車型號
+  \begin{enumerate}[label=\alph*.]
+    \item 公車型號ID (\texttt{bus\_model\_id})
+    \item 公車廠牌ID (\texttt{bus\_brand\_id})
+    \item 是否可行駛高速公路 (\texttt{allow\_highway})
+    \item 是否可行駛高架道路 (\texttt{allow\_elevated\_road})
+    \item 車身高度 (\texttt{height\_metres})
+    \item 車身寬度 (\texttt{width\_metres})
+    \item 車身長度 (\texttt{length\_metres})
+    \item 是否低底盤 (\texttt{is\_low\_deck})
+    \item 站位數 (\texttt{standing\_capacity})
+    \item 坐位數 (\texttt{seating\_capacity})
+    \item 動力（汽油、柴油、混合、電力）(\texttt{powertrain\_type})
+    \item 類型（甲乙丙丁）(\texttt{vehicle\_class})
+  \end{enumerate}
+
+  \item 公車廠牌
+  \begin{enumerate}[label=\alph*.]
+    \item 公車廠牌ID (\texttt{bus\_brand\_id})
+    \item 名稱 (\texttt{name})
+  \end{enumerate}
+\end{enumerate}
+
+\subsection{Business Rules}
+
+\subsubsection{Company and Vehicle Management}
+\begin{description}[style=nextline]
+  \item[BR01 --- Company and Bus] Each company may operate zero or more buses. Each bus must be operated by exactly one company.
+  \item[BR02 --- Company and Driver] Each company may employ zero or more drivers. Each driver must be employed by exactly one company.
+  \item[BR03 --- Company and Route] Each company may operate zero or more routes. Each route must be operated by exactly one company.
+  \item[BR04 --- Bus Brand and Bus Model] Each bus brand may manufacture zero or more bus models. Each bus model must belong to exactly one bus brand.
+  \item[BR05 --- Bus Model and Bus] Each bus model may be associated with zero or more buses. Each bus must belong to exactly one bus model.
+\end{description}
+
+\subsubsection{Driver and Shift Management}
+\begin{description}[style=nextline]
+  \item[BR06 --- Driver and Driver Shift] Each driver may have zero or more driver shifts. Each driver shift must belong to exactly one driver.
+  \item[BR07 --- Driver Shift and Trip] Each driver shift may be associated with zero or more trips. Each trip must be assigned to exactly one driver shift.
+\end{description}
+
+\subsubsection{Line, Route, and Stop Management}
+\begin{description}[style=nextline]
+  \item[BR08 --- Line and Route] Each bus line may contain zero or more routes. Each route must belong to exactly one bus line.
+  \item[BR09 --- Station and Stop] Each station may contain zero or more stops. Each stop must belong to exactly one station.
+  \item[BR10 --- Route and Route Stop Order] Each route may contain zero or more route stop order records. Each route stop order record must belong to exactly one route.
+  \item[BR11 --- Stop and Route Stop Order] Each stop may appear in zero or more route stop order records. Each route stop order record must refer to exactly one stop.
+  \item[BR12 --- Route and Buffer Start Stop] Each route may designate zero or one of its route stop order records as its buffer start stop. A route stop order record may serve as the buffer start stop of its associated route.
+  \item[BR13 --- Route and Buffer End Stop] Each route may designate zero or one of its route stop order records as its buffer end stop. A route stop order record may serve as the buffer end stop of its associated route.
+\end{description}
+
+\subsubsection{Trip and Location Management}
+\begin{description}[style=nextline]
+  \item[BR14 --- Route and Trip] Each route may have zero or more trips. Each trip must follow exactly one route.
+  \item[BR15 --- Bus and Trip] Each bus may be assigned to zero or more trips. Each trip must be operated by exactly one bus.
+  \item[BR16 --- Trip and Bus Location] Each trip may generate zero or more bus location records. Each bus location record must belong to exactly one trip.
+  \item[BR17 --- Trip and Bus Arrival] Each trip may have zero or more bus arrival records. Each bus arrival record must belong to exactly one trip.
+  \item[BR18 --- Route Stop Order and Bus Arrival] Each route stop order record may be associated with zero or more bus arrival records. Each bus arrival record must correspond to exactly one route stop order record.
+\end{description}
+
+\subsubsection{Smart Card and Passenger Ride Management}
+\begin{description}[style=nextline]
+  \item[BR19 --- Smart Card Type and Smart Card] Each smart card type may be associated with zero or more smart cards. Each smart card must belong to exactly one smart card type.
+  \item[BR20 --- Smart Card and Passenger Ride] Each smart card may be associated with zero or more passenger rides. Each passenger ride must be recorded using exactly one smart card.
+  \item[BR21 --- Trip and Passenger Ride] Each trip may have zero or more passenger rides. Each passenger ride must belong to exactly one trip.
+  \item[BR22 --- Route Stop Order and Passenger Boarding] Each route stop order record may serve as the boarding stop for zero or more passenger rides. Each passenger ride must have exactly one boarding stop.
+  \item[BR23 --- Route Stop Order and Passenger Alighting] Each route stop order record may serve as the alighting stop for zero or more passenger rides. Each passenger ride may have zero or one recorded alighting stop.
+\end{description}
+
+\subsubsection{Complaint, Accident, and Violation Management}
+\begin{description}[style=nextline]
+  \item[BR24 --- Trip and Passenger Complaint] Each trip may receive zero or more passenger complaints. Each passenger complaint must be associated with exactly one trip.
+  \item[BR25 --- Trip and Accident Record] Each trip may have zero or more accident records. Each accident record must be associated with exactly one trip.
+  \item[BR26 --- Trip and Driver Violation] Each trip may have zero or more driver violation records. Each driver violation record must be associated with exactly one trip.
+\end{description}

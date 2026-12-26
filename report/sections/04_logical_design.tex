@@ -1,0 +1,59 @@
+% !TEX root = ../main.tex
+\section{Logical Database Design}
+
+% \subsection{Relational Database Schema}
+% 依據 E-R Model 轉換原則，本系統共對應為 20 張關聯表（底線表示 Primary Key，\textit{FK} 表示 Foreign Key）：
+
+% \begin{enumerate}[leftmargin=1.5em]
+%   \item \textbf{companies}(\underline{company\_id}, name, owner\_name, city)
+%   \item \textbf{bus\_brands}(\underline{bus\_brand\_id}, name)
+%   \item \textbf{bus\_models}(\underline{bus\_model\_id}, bus\_brand\_id \textit{[FK]}, allow\_highway, allow\_elevated\_road, height\_metres, width\_metres, length\_metres, is\_low\_deck, standing\_capacity, seating\_capacity, powertrain\_type, vehicle\_class)
+%   \item \textbf{buses}(\underline{bus\_id}, company\_id \textit{[FK]}, bus\_model\_id \textit{[FK]}, license\_plate)
+%   \item \textbf{drivers}(\underline{driver\_id}, company\_id \textit{[FK]}, name, national\_id \textit{[UNIQUE]}, hire\_date)
+%   \item \textbf{driver\_shifts}(\underline{driver\_id \textit{[FK]}, driver\_shift\_id}, scheduled\_clock\_in\_time, scheduled\_clock\_out\_time, clock\_in\_time, clock\_out\_time)
+%   \item \textbf{lines}(\underline{line\_id}, name)
+%   \item \textbf{routes}(\underline{line\_id \textit{[FK]}, route\_id}, company\_id \textit{[FK]}, route\_type, buffer\_start\_stop\_order\_id \textit{[FK]}, buffer\_end\_stop\_order\_id \textit{[FK]}, is\_outbound)
+%   \item \textbf{stations}(\underline{station\_id}, name)
+%   \item \textbf{stops}(\underline{station\_id \textit{[FK]}, stop\_id}, longitude, latitude)
+%   \item \textbf{route\_stop\_orders}(\underline{line\_id \textit{[FK]}, route\_id \textit{[FK]}, stop\_order}, station\_id \textit{[FK]}, stop\_id \textit{[FK]})
+%   \item \textbf{trips}(\underline{trip\_id}, line\_id \textit{[FK]}, route\_id \textit{[FK]}, bus\_id \textit{[FK]}, driver\_id \textit{[FK]}, driver\_shift\_id \textit{[FK]}, scheduled\_start\_time, scheduled\_end\_time, actual\_start\_time, actual\_end\_time)
+%   \item \textbf{smart\_card\_types}(\underline{card\_type\_id}, identity\_type, base\_fare, issuer\_name)
+%   \item \textbf{smart\_card}(\underline{card\_id}, card\_type\_id \textit{[FK]})
+%   \item \textbf{passenger\_rides}(\underline{ride\_id}, card\_id \textit{[FK]}, trip\_id \textit{[FK]}, line\_id \textit{[FK]}, route\_id \textit{[FK]}, board\_stop\_order \textit{[FK]}, alight\_stop\_order \textit{[FK]})
+%   \item \textbf{bus\_locations}(\underline{trip\_id \textit{[FK]}, location\_id}, time, longitude, latitude, heading\_degree)
+%   \item \textbf{bus\_arrivals}(\underline{trip\_id \textit{[FK]}, stop\_order \textit{[FK]}}, line\_id \textit{[FK]}, route\_id \textit{[FK]}, time)
+%   \item \textbf{passenger\_complaints}(\underline{complaint\_id}, trip\_id \textit{[FK]}, content, status)
+%   \item \textbf{accident\_records}(\underline{accident\_id}, trip\_id \textit{[FK]}, description)
+%   \item \textbf{driver\_violations}(\underline{violation\_id}, trip\_id \textit{[FK]}, description, penalty\_points, fine\_amount)
+% \end{enumerate}
+
+% \subsection{正規化分析（至 3NF）}
+
+% \subsubsection{第一正規化（1NF）}
+% 本系統所有資料表之每一個欄位皆為不可再分割之原子值（Atomic Value），無重複群組（Repeating Groups）或多值屬性（Multivalued Attributes）。例如：
+% \begin{itemize}
+%   \item 路線所經過的站牌順序未以陣列或逗號分隔字串存於 \texttt{routes}，而是獨立拆分至 \texttt{route\_stop\_orders}。
+%   \item 車次之即時 GPS 定位與各站到站時間分別拆分至 \texttt{bus\_locations} 與 \texttt{bus\_arrivals}。
+% \end{itemize}
+
+% \subsubsection{第二正規化（2NF）}
+% 所有資料表皆已滿足 1NF，且對於具複合主鍵之資料表，所有非主鍵屬性均完全相依於整個複合主鍵，不存在部分功能相依（Partial Dependency）：
+% \begin{itemize}
+%   \item \texttt{driver\_shifts(driver\_id, driver\_shift\_id)}：預定與實際打卡時間皆相依於特定司機之特定班次，而非僅相依於 \texttt{driver\_id}。
+%   \item \texttt{routes(line\_id, route\_id)}：營運業者、路線類型、緩衝區起訖站序與去返程方向皆相依於完整路線變體，而主線名稱已拆分至 \texttt{lines(line\_id)}。
+%   \item \texttt{stops(station\_id, stop\_id)}：經緯度相依於特定站位，而站名已拆分至 \texttt{stations(station\_id)}。
+%   \item \texttt{bus\_locations(trip\_id, location\_id)} 與 \texttt{bus\_arrivals(trip\_id, stop\_order)}：時間與定位資訊皆完全相依於完整複合主鍵。
+% \end{itemize}
+
+% \subsubsection{第三正規化（3NF）}
+% 所有資料表皆已滿足 2NF，且非主鍵屬性之間不存在遞移相依（Transitive Dependency）：
+% \begin{itemize}
+%   \item \textbf{車輛規格與品牌拆分}：將車型規格獨立為 \texttt{bus\_models}、品牌名稱獨立為 \texttt{bus\_brands}，避免 \texttt{buses} 中出現 \texttt{bus\_id $\rightarrow$ bus\_model\_id $\rightarrow$ bus\_brand\_id $\rightarrow$ brand\_name} 之遞移相依。
+%   \item \textbf{票卡類型拆分}：將身分資格、基本票價與發卡機構獨立為 \texttt{smart\_card\_types}，避免 \texttt{smart\_card} 中出現 \texttt{card\_id $\rightarrow$ card\_type\_id $\rightarrow$ base\_fare} 之遞移相依。
+%   \item \textbf{複合外鍵一致性設計}：\texttt{passenger\_rides} 與 \texttt{bus\_arrivals} 透過複合外鍵 \texttt{(trip\_id, line\_id, route\_id)} 參照 \texttt{trips} 之唯一索引，並同時以 \texttt{(line\_id, route\_id, stop\_order)} 參照 \texttt{route\_stop\_orders}，藉以在資料庫層級強制確保乘客上下車站序與公車到站站序皆屬於該車次實際行駛的路線。
+% \end{itemize}
+
+\subsection{資料庫建表語法}
+本系統採用 MySQL 9.7.4 實作，通過前述 DBdiagram.io 畫出的 ERD ，直接轉換為 MySQL 語法，並調整部分內容：
+
+\vscodefile{database/01\_schema.sql}{sql}{../database/01_schema.sql}

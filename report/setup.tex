@@ -1,0 +1,133 @@
+\usepackage{geometry}
+\usepackage{tcolorbox}
+\usepackage{minted}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{cleveref}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{enumitem}
+
+\tcbuselibrary{minted, skins, breakable}
+\geometry{a4paper, top=3cm, bottom=3cm, left=2cm, right=2cm}
+
+% English fonts (consistent with previous report)
+\setmainfont{IBM Plex Serif}
+\setsansfont{IBM Plex Sans}
+\setmonofont{IBM Plex Mono}
+
+% Traditional Chinese fonts (paired with IBM Plex)
+\setCJKmainfont{Noto Serif CJK TC}
+\setCJKsansfont{Noto Sans CJK TC}
+\setCJKmonofont[AutoFakeSlant]{Noto Sans CJK TC}
+\xeCJKsetup{CJKecglue={\hskip 0.2em plus 0.05em minus 0.05em}}
+
+% Chinese section/caption names
+\renewcommand{\contentsname}{目錄}
+\renewcommand{\figurename}{圖}
+\renewcommand{\tablename}{表}
+
+% Line spacing for readability with CJK
+\linespread{1.25}
+
+% Image search path
+\graphicspath{{figures/}}
+
+% VS Code Colors (Light Theme)
+\definecolor{vscode-bg}{RGB}{250, 250, 250}      % Very light grey background
+\definecolor{vscode-gutter}{RGB}{240, 240, 240}  % Gutter background
+\definecolor{vscode-frame}{RGB}{200, 200, 200}   % Border color
+\definecolor{vscode-number}{RGB}{100, 100, 100}  % Line number color
+
+\renewcommand{\theFancyVerbLine}{\ttfamily\textcolor{vscode-number}{\scriptsize\arabic{FancyVerbLine}}}
+
+% VS Code-styled code block environment
+\newtcblisting{vscode}[4][]{
+  listing engine=minted,
+  minted language=#3,
+  title={\textbf{\texttt{#2}}\texttt{:\,#4}},
+  %
+  % Visual Styling
+  colback=vscode-bg,
+  colframe=vscode-frame,
+  coltitle=black,
+  colbacktitle=vscode-gutter,
+  fonttitle=\small\ttfamily,
+  boxrule=0.5pt,
+  %
+  % Minted (Code) Settings
+  minted options={
+    style=default,
+    fontsize=\small,
+    linenos,
+    numbersep=2mm,
+    xleftmargin=0mm,
+    firstnumber=#4,
+    breaklines=true,
+    breakindent=1em,
+  },
+  %
+  % Gutter for line numbers
+  enhanced,
+  breakable,
+  overlay={
+    \begin{tcbclipinterior}
+      \fill[vscode-gutter] (frame.south west) rectangle
+      ([xshift=8mm]frame.north west);
+    \end{tcbclipinterior}
+  },
+  listing only,
+  left=8mm,
+  #1
+}
+
+\tcbset{
+  % Hide title bar for continued code blocks
+  notitle/.style={
+    title={},
+    subtitle style={boxrule=0pt},
+    toprule=0pt,
+    sharp corners=north,
+    top=-2mm,
+  }
+}
+
+% Load external source file directly with VS Code styling
+% Usage: \vscodefile[extra minted options]{Title}{language}{relative/path/to/file}
+% Example (whole file): \vscodefile{queries/company\_routes.sql}{sql}{../queries/company_routes.sql}
+% Example (line range): \vscodefile[firstline=19,lastline=24,firstnumber=19]{database/01\_schema.sql}{sql}{../database/01_schema.sql}
+\newtcbinputlisting{\vscodefile}[4][]{
+  listing engine=minted,
+  minted language=#3,
+  listing file={#4},
+  title={\textbf{\texttt{#2}}},
+  colback=vscode-bg,
+  colframe=vscode-frame,
+  coltitle=black,
+  colbacktitle=vscode-gutter,
+  fonttitle=\small\ttfamily,
+  boxrule=0.5pt,
+  minted options={
+    style=default,
+    fontsize=\small,
+    linenos,
+    numbersep=2mm,
+    xleftmargin=0mm,
+    breaklines=true,
+    breakindent=1em,
+    #1
+  },
+  enhanced,
+  breakable,
+  overlay={
+    \begin{tcbclipinterior}
+      \fill[vscode-gutter] (frame.south west) rectangle
+      ([xshift=8mm]frame.north west);
+    \end{tcbclipinterior}
+  },
+  listing only,
+  left=8mm
+}
