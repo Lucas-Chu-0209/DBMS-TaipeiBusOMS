@@ -37,8 +37,25 @@
 % 說明 Subquery（EXISTS）的功能、涉及的 Tables 與執行結果截圖
 \vscodefile{queries/station\_stop.sql}{mysql}{../queries/station_stop.sql}
 
-\subsubsection{尚待撰寫中等查詢 2}
-% 需包含跨 Table JOIN + 至少 1 個 Subquery
+\subsubsection{查看特定路線的所有目前公車位置}
+\begin{itemize}
+  \item \textbf{查詢目的}：輸入特定公車路線編號（\texttt{@line\_id}）與查詢基準時間（\texttt{@as\_of}），查詢該路線當下所有行駛中公車的車牌號碼、最新經緯度座標與最後更新時間，提供乘客與調度中心即時掌握車輛動態。
+  \item \textbf{涉及資料表}：\texttt{trips}、\texttt{buses}、\texttt{bus\_locations}。
+  \item \textbf{Subquery 層次與功能說明（中等查詢）}：
+  \begin{itemize}
+    \item \textcolor{subquery-l1-fg}{\textbf{內層 Subquery（\texttt{latest\_loc}，第 20--27 行，藍底標示）}}：從 \texttt{bus\_locations} 篩選出時間早於或等於 \texttt{@as\_of} 的定位紀錄，並以 \texttt{GROUP BY trip\_id} 搭配 \texttt{MAX(time)} 計算每趟車次截至該時間點為止的「最新定位時間」。
+    \item \textcolor{subquery-main-fg}{\textbf{外層主查詢（第 9--19、28--33 行）}}：串聯 \texttt{trips} 與 \texttt{buses} 取得指定路線（\texttt{t.line\_id = @line\_id}）且於 \texttt{@as\_of} 正在行駛中之車次與車牌，再以 \texttt{(trip\_id, latest\_time)} 連接內層結果，精準取出每輛車最新一筆的經緯度與更新時間，並依更新時間由新到舊排序輸出。
+  \end{itemize}
+\end{itemize}
+
+\vscodefile[highlightlines={20-27},highlightcolor=subquery-l1-bg]{queries/current\_bus\_locations\_by\_line.sql}{mysql}{../queries/current_bus_locations_by_line.sql}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{current_bus_locations_by_line.png}
+  \caption{查詢「查看特定路線的所有目前公車位置」執行結果}
+  \label{fig:current_bus_locations_by_line}
+\end{figure}
 
 \subsubsection{尚待撰寫中等查詢 3}
 % 需包含跨 Table JOIN + 至少 1 個 Subquery
