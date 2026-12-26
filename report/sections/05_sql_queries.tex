@@ -19,17 +19,9 @@
 % 說明查詢目的、涉及的 Tables 與結果截圖
 \vscodefile{queries/estimated\_revenue\_by\_route\_variant.sql}{mysql}{../queries/estimated_revenue_by_route_variant.sql}
 
-\subsubsection{計算特定司機於指定時段之總值班時數}
-% 說明查詢目的、涉及的 Tables 與結果截圖
-\vscodefile{queries/total\_hours.sql}{mysql}{../queries/total_hours.sql}
-
 \subsubsection{查詢特定路線於指定時段之總載客量}
 % 說明查詢目的、涉及的 Tables 與結果截圖
 \vscodefile{queries/total\_passenger\_rides.sql}{mysql}{../queries/total_passenger_rides.sql}
-
-\subsubsection{查詢特定司機於指定時段之違規紀錄}
-% 說明查詢目的、涉及的 Tables 與結果截圖
-\vscodefile{queries/violation\_records.sql}{mysql}{../queries/violation_records.sql}
 
 \subsection{中等查詢}
 
@@ -57,8 +49,11 @@
   \label{fig:current_bus_locations_by_line}
 \end{figure}
 
-\subsubsection{尚待撰寫中等查詢 3}
-% 需包含跨 Table JOIN + 至少 1 個 Subquery
+\subsubsection{計算特定司機於指定時段之總值班時數}
+\vscodefile[highlightlines={21-40},highlightcolor=subquery-l1-bg]{queries/total\_hours.sql}{mysql}{../queries/total_hours.sql}
+
+\subsubsection{查詢特定司機於指定時段之違規紀錄}
+\vscodefile[highlightlines={27-46},highlightcolor=subquery-l1-bg]{queries/violation\_records.sql}{mysql}{../queries/violation_records.sql}
 
 \subsection{進階查詢}
 
