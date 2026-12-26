@@ -1,4 +1,3 @@
--- Query 01: Bus Occupancy
 -- Purpose: 查詢特定公車目前的擁擠度
 -- Input: bus_id
 
