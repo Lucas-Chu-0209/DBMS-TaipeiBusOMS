@@ -1,6 +1,6 @@
 -- Query Level: 中等 (Medium)
 # 選取特定司機及特定時段
-SET @driver_id = 1; 
+SET @driver_id = '1d34e06e-9499-54c4-819d-31bd8a691cce'; 
 SET @start_date = '2026-12-25'; 
 SET @end_date = '2026-12-26'; 
 
