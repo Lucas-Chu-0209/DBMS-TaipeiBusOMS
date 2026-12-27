@@ -3,8 +3,8 @@ SET SESSION time_zone = '+08:00';
 
 -- 每次查詢只修改這裡的輸入值。
 SET @driver_id  = 1;
-SET @start_date = '2026-12-01';
-SET @end_date   = '2026-12-15';
+SET @start_date = '2026-12-25';
+SET @end_date   = '2026-12-26';
 
 -- 轉換成 DATETIME 型別
 SET @from_at = CAST(@start_date AS DATETIME);
