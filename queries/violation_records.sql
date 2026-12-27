@@ -2,7 +2,7 @@
 SET SESSION time_zone = '+08:00';
 
 -- 每次查詢只修改這裡的輸入值。
-SET @driver_id  = 1;
+SET @driver_id  = '1d34e06e-9499-54c4-819d-31bd8a691cce';
 SET @start_date = '2026-12-25';
 SET @end_date   = '2026-12-26';
 
