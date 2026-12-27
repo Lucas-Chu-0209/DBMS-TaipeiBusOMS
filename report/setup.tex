@@ -49,10 +49,13 @@
 \definecolor{vscode-number}{RGB}{100, 100, 100}  % Line number color
 
 % Subquery hierarchy highlight & label colors
-\definecolor{subquery-l1-bg}{RGB}{227, 242, 253}   % Soft blue highlight for Level 1 subquery
-\definecolor{subquery-l1-fg}{RGB}{21, 101, 192}    % Deep blue text for Level 1 subquery
-\definecolor{subquery-l2-bg}{RGB}{255, 243, 224}   % Soft amber highlight for Level 2 subquery
-\definecolor{subquery-l2-fg}{RGB}{230, 81, 0}      % Deep orange text for Level 2 subquery
+\definecolor{subquery-l1-bg}{RGB}{227, 242, 253}   % Soft blue highlight for Level 1
+\definecolor{subquery-l1-fg}{RGB}{21, 101, 192}    % Deep blue text for Level 1
+\definecolor{subquery-l2-bg}{RGB}{255, 243, 224}   % Soft amber highlight for Level 2
+\definecolor{subquery-l2-fg}{RGB}{230, 81, 0}      % Deep orange text for Level 2
+\definecolor{subquery-l3-bg}{RGB}{243, 229, 245}   % Soft purple highlight for Level 3
+\definecolor{subquery-l3-fg}{RGB}{106, 27, 154}    % Deep purple text for Level 3
+\definecolor{subquery-main-bg}{RGB}{232, 245, 233} % Soft green highlight for outer/main query
 \definecolor{subquery-main-fg}{RGB}{46, 125, 50}   % Deep green text for outer/main query
 
 \renewcommand{\theFancyVerbLine}{\ttfamily\textcolor{vscode-number}{\scriptsize\arabic{FancyVerbLine}}}
@@ -144,4 +147,74 @@
   listing only,
   left=8mm,
   before upper={\dontdofcolorbox}
+}
+
+% Seamless stacked slice of an external source file (unified Medium & Advanced style)
+% Positions:
+%   slice-top={Title} : first slice (shows filename tab, sharp bottom corners)
+%   slice-mid         : middle slice (no title, no top border, sharp corners)
+%   slice-bot         : last slice (no title, no top border, sharp top corners)
+% Highlight:
+%   slice-sub={fg}{bg}: colored background + 3pt left color band
+\tcbset{
+  slice-top/.style={
+    title={\textbf{\texttt{#1}}},
+    coltitle=black,
+    colbacktitle=vscode-gutter,
+    fonttitle=\small\ttfamily,
+    sharp corners=south,
+    after skip=0pt,
+    bottom=0.5mm,
+  },
+  slice-mid/.style={
+    title={},
+    toprule=0pt,
+    sharp corners=all,
+    before skip=0pt,
+    after skip=0pt,
+    top=0.5mm,
+    bottom=0.5mm,
+  },
+  slice-bot/.style={
+    title={},
+    toprule=0pt,
+    sharp corners=north,
+    before skip=0pt,
+    top=0.5mm,
+  },
+  slice-sub/.style 2 args={
+    colback=#2,
+    borderline west={3pt}{0pt}{#1},
+  },
+}
+
+\newtcbinputlisting{\vscodeslice}[4][]{
+  listing engine=minted,
+  minted language=#3,
+  listing file={#4},
+  colback=vscode-bg,
+  colframe=vscode-frame,
+  boxrule=0.5pt,
+  minted options={
+    style=default,
+    fontsize=\small,
+    linenos,
+    numbersep=2mm,
+    xleftmargin=0mm,
+    breaklines=true,
+    breakindent=1em,
+    #2
+  },
+  enhanced,
+  breakable,
+  overlay={
+    \begin{tcbclipinterior}
+      \fill[vscode-gutter] (frame.south west) rectangle
+      ([xshift=8mm]frame.north west);
+    \end{tcbclipinterior}
+  },
+  listing only,
+  left=8mm,
+  before upper={\dontdofcolorbox},
+  #1
 }

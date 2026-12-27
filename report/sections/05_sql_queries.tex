@@ -58,7 +58,9 @@
 
 \subsubsection{查詢經過特定站位的所有公車路線}
 % 說明 Subquery（EXISTS）的功能、涉及的 Tables 與執行結果截圖
-\vscodefile{queries/station\_stop.sql}{mysql}{../queries/station_stop.sql}
+\vscodeslice[slice-top={queries/station\_stop.sql}]{firstline=1,lastline=8,firstnumber=1}{mysql}{../queries/station_stop.sql}
+\vscodeslice[slice-mid,slice-sub={subquery-l1-fg}{subquery-l1-bg}]{firstline=9,lastline=15,firstnumber=9}{mysql}{../queries/station_stop.sql}
+\vscodeslice[slice-bot]{firstline=16,lastline=16,firstnumber=16}{mysql}{../queries/station_stop.sql}
 
 \subsubsection{查看特定路線的所有目前公車位置}
 \begin{itemize}
@@ -71,7 +73,9 @@
   \end{itemize}
 \end{itemize}
 
-\vscodefile[highlightlines={20-27},highlightcolor=subquery-l1-bg]{queries/current\_bus\_locations\_by\_line.sql}{mysql}{../queries/current_bus_locations_by_line.sql}
+\vscodeslice[slice-top={queries/current\_bus\_locations\_by\_line.sql}]{firstline=1,lastline=19,firstnumber=1}{mysql}{../queries/current_bus_locations_by_line.sql}
+\vscodeslice[slice-mid,slice-sub={subquery-l1-fg}{subquery-l1-bg}]{firstline=20,lastline=27,firstnumber=20}{mysql}{../queries/current_bus_locations_by_line.sql}
+\vscodeslice[slice-bot]{firstline=28,lastline=33,firstnumber=28}{mysql}{../queries/current_bus_locations_by_line.sql}
 
 \begin{figure}[H]
   \centering
@@ -90,7 +94,9 @@
     \item \textcolor{subquery-main-fg}{\textbf{外層主查詢（第 12--20、40--44 行）}}：將 \texttt{drivers} 與內層結果 \texttt{sub} 依 \texttt{driver\_id} 連接後，以 \texttt{d.driver\_id}、\texttt{d.name} 分組彙總 \texttt{SUM(sub.clipped\_seconds) / 3600}，並以 \texttt{ROUND(..., 2)} 輸出 \texttt{total\_hours}。
   \end{itemize}
 \end{itemize}
-\vscodefile[highlightlines={21-40},highlightcolor=subquery-l1-bg]{queries/total\_hours.sql}{mysql}{../queries/total_hours.sql}
+\vscodeslice[slice-top={queries/total\_hours.sql}]{firstline=1,lastline=20,firstnumber=1}{mysql}{../queries/total_hours.sql}
+\vscodeslice[slice-mid,slice-sub={subquery-l1-fg}{subquery-l1-bg}]{firstline=21,lastline=40,firstnumber=21}{mysql}{../queries/total_hours.sql}
+\vscodeslice[slice-bot]{firstline=41,lastline=44,firstnumber=41}{mysql}{../queries/total_hours.sql}
 
 \begin{figure}[H]
   \centering
@@ -109,7 +115,9 @@
     \item \textcolor{subquery-main-fg}{\textbf{外層主查詢（第 15--26、46--47 行）}}：將 \texttt{drivers} 與內層結果 \texttt{sub} 依 \texttt{driver\_id} 串聯，補齊司機基本資料（\texttt{driver\_id}、\texttt{name}、\texttt{company\_id}）並輸出違規與班次明細。
   \end{itemize}
 \end{itemize}
-\vscodefile[highlightlines={27-46},highlightcolor=subquery-l1-bg]{queries/violation\_records.sql}{mysql}{../queries/violation_records.sql}
+\vscodeslice[slice-top={queries/violation\_records.sql}]{firstline=1,lastline=26,firstnumber=1}{mysql}{../queries/violation_records.sql}
+\vscodeslice[slice-mid,slice-sub={subquery-l1-fg}{subquery-l1-bg}]{firstline=27,lastline=46,firstnumber=27}{mysql}{../queries/violation_records.sql}
+\vscodeslice[slice-bot]{firstline=47,lastline=47,firstnumber=47}{mysql}{../queries/violation_records.sql}
 
 \begin{figure}[H]
   \centering
@@ -123,11 +131,15 @@
 \subsubsection{即時公車載客率與擁擠度分析}
 此 Query 根據公車 ID 查詢目前正在行駛的車次，並利用乘客的上下車紀錄計算目前車上的乘客數，再根據公車的座位數與站位數計算擁擠度，最後使用 \texttt{CASE WHEN} 將結果分為輕鬆、中等及擁擠三個等級。
 
-在查詢開始時，使用了一個 Subquery 自動取得目前正在行駛的公車 ID。這個 Subquery 會先從 \texttt{trips} 資料表中找出已經出發且尚未結束的車次，再依照出發時間排序，選出一筆資料作為測試對象。這樣在測試 SQL 時就不需要每次手動輸入公車 ID。實際系統使用時，則可以直接由使用者輸入要查詢的公車 ID。
+在查詢開始時，使用了一個 Subquery（下方\textcolor{subquery-l1-fg}{\textbf{藍色底色}}，第 6--16 行）自動取得目前正在行駛的公車 ID。這個 Subquery 會先從 \texttt{trips} 資料表中找出已經出發且尚未結束的車次，再依照出發時間排序，選出一筆資料作為測試對象。這樣在測試 SQL 時就不需要每次手動輸入公車 ID。實際系統使用時，則可以直接由使用者輸入要查詢的公車 ID。
 
-接著透過 CTE 分別取得目前的車次，以及公車的載客容量與乘客紀錄。最後計算車上乘客數與最大載客容量的比例，判斷目前的擁擠程度。
+接著透過兩個 CTE 分別處理：先以 \texttt{current\_trip}（下方\textcolor{subquery-l2-fg}{\textbf{橘色底色}}，第 18--31 行）取得該公車目前的車次，再以 \texttt{occupancy}（下方\textcolor{subquery-l3-fg}{\textbf{紫色底色}}，第 32--61 行）計算公車的載客容量與乘客紀錄。最後於外層主查詢計算車上乘客數與最大載客容量的比例，判斷目前的擁擠程度。
 
-\vscodefile{queries/bus\_occupancy.sql}{mysql}{../queries/bus_occupancy.sql}
+\vscodeslice[slice-top={queries/bus\_occupancy.sql}]{firstline=1,lastline=5,firstnumber=1}{mysql}{../queries/bus_occupancy.sql}
+\vscodeslice[slice-mid,slice-sub={subquery-l1-fg}{subquery-l1-bg}]{firstline=6,lastline=16,firstnumber=6}{mysql}{../queries/bus_occupancy.sql}
+\vscodeslice[slice-mid,slice-sub={subquery-l2-fg}{subquery-l2-bg}]{firstline=18,lastline=31,firstnumber=18}{mysql}{../queries/bus_occupancy.sql}
+\vscodeslice[slice-mid,slice-sub={subquery-l3-fg}{subquery-l3-bg}]{firstline=32,lastline=61,firstnumber=32}{mysql}{../queries/bus_occupancy.sql}
+\vscodeslice[slice-bot]{firstline=63,lastline=91,firstnumber=63}{mysql}{../queries/bus_occupancy.sql}
 
 \begin{figure}[H]
   \centering
@@ -139,13 +151,18 @@
 \subsubsection{各業者於指定時段之營運指標統計}
 此 Query 根據使用者輸入的起始及結束時間，統計各客運公司在指定期間內的事故率、總載客人次及違規率。本次設定為查詢最近七天的營運資料，讓統計期間能夠隨著執行日期自動更新。
 
-這個 Query 使用 CTE 將不同的統計工作分開處理。首先，\texttt{filtered\_trips} 會找出指定時間範圍內的車次，並確認每個車次所屬的客運公司。接著分別使用 \texttt{accident\_counts}、\texttt{passenger\_counts} 和 \texttt{violation\_counts}，統計各車次的事故紀錄、乘車紀錄及違規紀錄。
+這個 Query 使用 CTE 將不同的統計工作分開處理。首先，\texttt{filtered\_trips}（下方\textcolor{subquery-l1-fg}{\textbf{藍色底色}}，第 11--24 行）會找出指定時間範圍內的車次，並確認每個車次所屬的客運公司。接著分別使用 \texttt{accident\_counts}（下方\textcolor{subquery-l2-fg}{\textbf{橘色底色}}，第 26--34 行）、\texttt{passenger\_counts}（下方\textcolor{subquery-l3-fg}{\textbf{紫色底色}}，第 36--44 行）和 \texttt{violation\_counts}（下方\textcolor{subquery-main-fg}{\textbf{綠色底色}}，第 46--54 行），統計各車次的事故紀錄、乘車紀錄及違規紀錄。
 
 這裡特別使用 CTE 的原因，是因為同一個車次可能同時有多筆事故、乘車及違規紀錄。如果直接將這些資料表全部 \texttt{JOIN} 在一起，可能因為一對多關係產生重複資料，導致統計結果錯誤。因此，先分別統計各車次的紀錄數，再將結果合併，可以避免重複計算。
 
 最後，透過 \texttt{LEFT JOIN} 將統計結果與客運公司資料表連接，再利用 \texttt{GROUP BY} 計算各公司的事故率、載客人次及違規率。使用 \texttt{COALESCE} 處理沒有紀錄的情況，並透過 \texttt{NULLIF} 避免分母為零所造成的計算錯誤。
 
-\vscodefile{queries/company\_statistics.sql}{mysql}{../queries/company_statistics.sql}
+\vscodeslice[slice-top={queries/company\_statistics.sql}]{firstline=1,lastline=9,firstnumber=1}{mysql}{../queries/company_statistics.sql}
+\vscodeslice[slice-mid,slice-sub={subquery-l1-fg}{subquery-l1-bg}]{firstline=11,lastline=24,firstnumber=11}{mysql}{../queries/company_statistics.sql}
+\vscodeslice[slice-mid,slice-sub={subquery-l2-fg}{subquery-l2-bg}]{firstline=26,lastline=34,firstnumber=26}{mysql}{../queries/company_statistics.sql}
+\vscodeslice[slice-mid,slice-sub={subquery-l3-fg}{subquery-l3-bg}]{firstline=36,lastline=44,firstnumber=36}{mysql}{../queries/company_statistics.sql}
+\vscodeslice[slice-mid,slice-sub={subquery-main-fg}{subquery-main-bg}]{firstline=46,lastline=54,firstnumber=46}{mysql}{../queries/company_statistics.sql}
+\vscodeslice[slice-bot]{firstline=56,lastline=104,firstnumber=56}{mysql}{../queries/company_statistics.sql}
 
 \begin{figure}[H]
   \centering
@@ -156,4 +173,9 @@
 
 \subsubsection{查詢路線行駛中車次之最近到站站牌}
 % 需分別說明各層 Subquery / CTE 的功能與中間結果截圖
-\vscodefile{queries/latest\_stop\_arrival\_by\_route.sql}{mysql}{../queries/latest_stop_arrival_by_route.sql}
+\vscodeslice[slice-top={queries/latest\_stop\_arrival\_by\_route.sql}]{firstline=1,lastline=6,firstnumber=1}{mysql}{../queries/latest_stop_arrival_by_route.sql}
+\vscodeslice[slice-mid,slice-sub={subquery-l1-fg}{subquery-l1-bg}]{firstline=7,lastline=15,firstnumber=7}{mysql}{../queries/latest_stop_arrival_by_route.sql}
+\vscodeslice[slice-mid]{firstline=17,lastline=20,firstnumber=17}{mysql}{../queries/latest_stop_arrival_by_route.sql}
+\vscodeslice[slice-mid,slice-sub={subquery-l2-fg}{subquery-l2-bg}]{firstline=21,lastline=28,firstnumber=21}{mysql}{../queries/latest_stop_arrival_by_route.sql}
+\vscodeslice[slice-mid,slice-sub={subquery-l3-fg}{subquery-l3-bg}]{firstline=29,lastline=41,firstnumber=29}{mysql}{../queries/latest_stop_arrival_by_route.sql}
+\vscodeslice[slice-bot]{firstline=42,lastline=68,firstnumber=42}{mysql}{../queries/latest_stop_arrival_by_route.sql}
