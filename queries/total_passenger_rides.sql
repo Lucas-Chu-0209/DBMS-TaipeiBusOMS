@@ -1,8 +1,8 @@
 -- Query Level: 簡單 (Simple)
 # 選取特定路線及特定時段
 SET @line_id    = 1;
-SET @start_date = '2026-12-01';
-SET @end_date   = '2026-12-15';
+SET @start_date = '2026-12-25';
+SET @end_date   = '2026-12-26';
 
 # 將起始日期和 (結束日期 + 1 天) 轉換成完整時間格式
 SET @range_start = TIMESTAMP(@start_date, '00:00:00');
