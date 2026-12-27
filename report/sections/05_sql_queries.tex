@@ -19,9 +19,20 @@
 % 說明查詢目的、涉及的 Tables 與結果截圖
 \vscodefile{queries/estimated\_revenue\_by\_route\_variant.sql}{mysql}{../queries/estimated_revenue_by_route_variant.sql}
 
-\subsubsection{查詢特定路線於指定時段之總載客量}
-% 說明查詢目的、涉及的 Tables 與結果截圖
+\subsubsection{查詢特定時段內特定路線之總載客量}
+\begin{itemize}
+  \item \textbf{查詢目的}：依指定路線編號（\texttt{@line\_id}）與日期區間（\texttt{@start\_date} 至 \texttt{@end\_date}，換算為 \texttt{@range\_start} 與 \texttt{@range\_end} 並將結束日加 1 天作為上限），計算該路線在重疊行駛時段內的總乘車人次（\texttt{total\_passenger\_rides}）。
+  \item \textbf{涉及資料表}：\texttt{lines}、\texttt{trips}、\texttt{passenger\_rides}。
+  \item \textbf{查詢邏輯與功能說明（簡單查詢）}：以 \texttt{lines} 為主表，透過兩次 \texttt{INNER JOIN} 串聯 \texttt{trips} 與 \texttt{passenger\_rides}；在 \texttt{WHERE} 篩選 \texttt{l.line\_id = @line\_id} 且班次起迄與查詢區間重疊（\texttt{t.actual\_start\_time < @range\_end} 且 \texttt{t.actual\_end\_time >= @range\_start} 或結束時間為 \texttt{NULL}），最後依 \texttt{l.line\_id}、\texttt{l.name} 分組並以 \texttt{COUNT(pr.ride\_id)} 彙總載客量。
+\end{itemize}
 \vscodefile{queries/total\_passenger\_rides.sql}{mysql}{../queries/total_passenger_rides.sql}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{total_passenger_rides.png}
+  \caption{查詢「查詢特定時段內特定路線之總載客量」執行結果}
+  \label{fig:total_passenger_rides}
+\end{figure}
 
 \subsection{中等查詢}
 
@@ -50,10 +61,42 @@
 \end{figure}
 
 \subsubsection{計算特定司機於指定時段之總值班時數}
+\begin{itemize}
+  \item \textbf{查詢目的}：依指定司機編號（\texttt{@driver\_id}）與時間區間（\texttt{@from\_at} 至 \texttt{@to\_at}），計算該司機在重疊班次中經時間裁切後的累計值班時數（四捨五入至小數點後兩位）。
+  \item \textbf{涉及資料表}：\texttt{drivers}、\texttt{driver\_shifts}。
+  \item \textbf{Subquery 層次與功能說明（中等查詢）}：
+  \begin{itemize}
+    \item \textcolor{subquery-l1-fg}{\textbf{內層 Subquery（\texttt{sub}，第 21--40 行，藍底標示）}}：從 \texttt{driver\_shifts} 篩選指定司機且與查詢區間重疊的打卡紀錄（進行中班次以 \texttt{NOW()} 作為上限），並透過 \texttt{GREATEST}、\texttt{LEAST} 與 \texttt{TIMESTAMPDIFF} 計算每筆班次裁切後的有效秒數（\texttt{clipped\_seconds}）。
+    \item \textcolor{subquery-main-fg}{\textbf{外層主查詢（第 12--20、40--44 行）}}：將 \texttt{drivers} 與內層結果 \texttt{sub} 依 \texttt{driver\_id} 連接後，以 \texttt{d.driver\_id}、\texttt{d.name} 分組彙總 \texttt{SUM(sub.clipped\_seconds) / 3600}，並以 \texttt{ROUND(..., 2)} 輸出 \texttt{total\_hours}。
+  \end{itemize}
+\end{itemize}
 \vscodefile[highlightlines={21-40},highlightcolor=subquery-l1-bg]{queries/total\_hours.sql}{mysql}{../queries/total_hours.sql}
 
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{total_hours.png}
+  \caption{查詢「計算特定司機於指定時段之總值班時數」執行結果}
+  \label{fig:total_hours}
+\end{figure}
+
 \subsubsection{查詢特定司機於指定時段之違規紀錄}
+\begin{itemize}
+  \item \textbf{查詢目的}：依指定司機編號（\texttt{@driver\_id}）與時間區間（由 \texttt{@from\_at} 至 \texttt{@to\_at}），查詢該司機在重疊時段內的行駛班次與違規紀錄明細（包含違規說明、記點與罰鍰金額）。
+  \item \textbf{涉及資料表}：\texttt{drivers}、\texttt{trips}、\texttt{driver\_violations}。
+  \item \textbf{Subquery 層次與功能說明（中等查詢）}：
+  \begin{itemize}
+    \item \textcolor{subquery-l1-fg}{\textbf{內層 Subquery（\texttt{sub}，第 27--46 行，藍底標示）}}：將 \texttt{trips} 與 \texttt{driver\_violations} 依 \texttt{trip\_id} 做 \texttt{INNER JOIN}，篩選指定司機（\texttt{t.driver\_id = @driver\_id}）且與查詢區間有重疊的班次（\texttt{t.actual\_start\_time < @to\_at} 且 \texttt{t.actual\_end\_time >= @from\_at} 或結束時間為 \texttt{NULL}），帶出班次起迄與違規欄位。
+    \item \textcolor{subquery-main-fg}{\textbf{外層主查詢（第 15--26、46--47 行）}}：將 \texttt{drivers} 與內層結果 \texttt{sub} 依 \texttt{driver\_id} 串聯，補齊司機基本資料（\texttt{driver\_id}、\texttt{name}、\texttt{company\_id}）並輸出違規與班次明細。
+  \end{itemize}
+\end{itemize}
 \vscodefile[highlightlines={27-46},highlightcolor=subquery-l1-bg]{queries/violation\_records.sql}{mysql}{../queries/violation_records.sql}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{violation_records.png}
+  \caption{查詢「查詢特定司機於指定時段之違規紀錄」執行結果}
+  \label{fig:violation_records}
+\end{figure}
 
 \subsection{進階查詢}
 
