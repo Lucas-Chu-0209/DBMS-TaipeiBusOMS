@@ -4,12 +4,32 @@
 \subsection{簡單查詢}
 
 \subsubsection{查詢特定業者的所有營運路線}
-% 說明查詢目的、涉及的 Tables 與結果截圖
+此 Query 根據輸入的客運公司 ID，查詢該公司所經營的所有公車路線，並顯示路線 ID 及路線名稱。
+主要透過 \texttt{JOIN} 連接 \texttt{routes} 和 \texttt{lines} 兩個資料表，利用 \texttt{company\_id} 篩選指定客運公司所經營的路線，再透過 \texttt{line\_id} 取得對應的路線名稱。
+由於同一條公車路線可能包含去程、返程或其他不同動線，因此在查詢時使用 \texttt{DISTINCT} 排除重複的路線，避免同一條路線在結果中出現多次。最後依照路線 ID 排序，讓查詢結果更容易閱讀。
+
 \vscodefile{queries/company\_routes.sql}{mysql}{../queries/company_routes.sql}
 
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{company_lines.png}
+  \caption{查詢「查詢特定業者的所有營運路線」執行結果}
+  \label{fig:company_routes}
+\end{figure}
+
 \subsubsection{查詢特定公車路線的所有站牌與座標}
-% 說明查詢目的、涉及的 Tables 與結果截圖
+此 Query 根據輸入的公車路線 ID，查詢該路線經過的所有站牌名稱及其經緯度，並依照不同動線及停靠順序排列，方便後續在地圖上呈現公車行駛路線。
+在查詢開始時，同樣使用 Subquery 從 \texttt{route\_stop\_orders} 資料表中選出一個存在的 \texttt{line\_id}，作為測試時使用的路線 ID，避免因輸入不存在的路線而查不到資料。這個 Subquery 主要是為了方便測試，實際使用時可以直接由使用者指定路線。
+主要查詢則透過 \texttt{JOIN} 連接三個資料表。\texttt{route\_stop\_orders} 用來取得路線及站牌的停靠順序，\texttt{stations} 用來取得站牌名稱，而 \texttt{stops} 則提供站牌的經緯度。由於 \texttt{stops} 的主鍵由 \texttt{station\_id} 和 \texttt{stop\_id} 組成，因此 \texttt{JOIN} 時需要同時比對這兩個欄位，才能正確取得對應的位置。
+
 \vscodefile{queries/route\_stops.sql}{mysql}{../queries/route_stops.sql}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{route_stops.png}
+  \caption{查詢「查詢特定公車路線的所有站牌與座標」執行結果}
+  \label{fig:route_stops}
+\end{figure}
 
 \subsubsection{依條件篩選公車規格與車型}
 % 說明查詢目的、涉及的 Tables 與結果截圖
@@ -101,12 +121,38 @@
 \subsection{進階查詢}
 
 \subsubsection{即時公車載客率與擁擠度分析}
-% 需分別說明各層 Subquery / CTE 的功能與中間結果截圖
+此 Query 根據公車 ID 查詢目前正在行駛的車次，並利用乘客的上下車紀錄計算目前車上的乘客數，再根據公車的座位數與站位數計算擁擠度，最後使用 \texttt{CASE WHEN} 將結果分為輕鬆、中等及擁擠三個等級。
+
+在查詢開始時，使用了一個 Subquery 自動取得目前正在行駛的公車 ID。這個 Subquery 會先從 \texttt{trips} 資料表中找出已經出發且尚未結束的車次，再依照出發時間排序，選出一筆資料作為測試對象。這樣在測試 SQL 時就不需要每次手動輸入公車 ID。實際系統使用時，則可以直接由使用者輸入要查詢的公車 ID。
+
+接著透過 CTE 分別取得目前的車次，以及公車的載客容量與乘客紀錄。最後計算車上乘客數與最大載客容量的比例，判斷目前的擁擠程度。
+
 \vscodefile{queries/bus\_occupancy.sql}{mysql}{../queries/bus_occupancy.sql}
 
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{bus_occupancy.png}
+  \caption{查詢「即時公車載客率與擁擠度分析」執行結果}
+  \label{fig:bus_occupancy}
+\end{figure}
+
 \subsubsection{各業者於指定時段之營運指標統計}
-% 需分別說明各層 Subquery / CTE 的功能與中間結果截圖
+此 Query 根據使用者輸入的起始及結束時間，統計各客運公司在指定期間內的事故率、總載客人次及違規率。本次設定為查詢最近七天的營運資料，讓統計期間能夠隨著執行日期自動更新。
+
+這個 Query 使用 CTE 將不同的統計工作分開處理。首先，\texttt{filtered\_trips} 會找出指定時間範圍內的車次，並確認每個車次所屬的客運公司。接著分別使用 \texttt{accident\_counts}、\texttt{passenger\_counts} 和 \texttt{violation\_counts}，統計各車次的事故紀錄、乘車紀錄及違規紀錄。
+
+這裡特別使用 CTE 的原因，是因為同一個車次可能同時有多筆事故、乘車及違規紀錄。如果直接將這些資料表全部 \texttt{JOIN} 在一起，可能因為一對多關係產生重複資料，導致統計結果錯誤。因此，先分別統計各車次的紀錄數，再將結果合併，可以避免重複計算。
+
+最後，透過 \texttt{LEFT JOIN} 將統計結果與客運公司資料表連接，再利用 \texttt{GROUP BY} 計算各公司的事故率、載客人次及違規率。使用 \texttt{COALESCE} 處理沒有紀錄的情況，並透過 \texttt{NULLIF} 避免分母為零所造成的計算錯誤。
+
 \vscodefile{queries/company\_statistics.sql}{mysql}{../queries/company_statistics.sql}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{company_statistics.png}
+  \caption{查詢「各業者於指定時段之營運指標統計」執行結果}
+  \label{fig:company_statistics}
+\end{figure}
 
 \subsubsection{查詢路線行駛中車次之最近到站站牌}
 % 需分別說明各層 Subquery / CTE 的功能與中間結果截圖
