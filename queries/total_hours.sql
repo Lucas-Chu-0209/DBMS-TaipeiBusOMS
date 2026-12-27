@@ -1,8 +1,8 @@
 -- Query Level: 中等 (Medium)
 # 選取特定司機及特定時段
 SET @driver_id = 1; 
-SET @start_date = '2026-12-01'; 
-SET @end_date = '2026-12-15'; 
+SET @start_date = '2026-12-25'; 
+SET @end_date = '2026-12-26'; 
 
 # 將起始日期和(結束日期+1)轉換成完整時間格式
 SET @from_at = TIMESTAMP(@start_date, '00:00:00'); 
