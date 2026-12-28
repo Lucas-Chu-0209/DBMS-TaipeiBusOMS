@@ -31,13 +31,35 @@
   \label{fig:route_stops}
 \end{figure}
 
-\subsubsection{依條件篩選公車規格與車型}
-% 說明查詢目的、涉及的 Tables 與結果截圖
+\subsubsection{查詢公車規格}
+\begin{itemize}
+  \item \textbf{查詢目的}：依車牌或車輛規格查詢公車，查看動力類型、地板類型及車輛級別。
+  \item \textbf{涉及資料表}：\texttt{buses}、\texttt{bus\_models}、\texttt{bus\_brands}。
+  \item \textbf{查詢邏輯與功能說明（簡單查詢）}：透過 \texttt{JOIN} 連接公車、車型與品牌資料，再依已指定的車牌、動力類型、地板類型及車輛級別篩選。每列回傳一輛公車的規格，並以 \texttt{CASE} 將 \texttt{is\_low\_deck} 顯示為低地板或非低地板。
+\end{itemize}
 \vscodefile{queries/bus\_specifications.sql}{mysql}{../queries/bus_specifications.sql}
 
-\subsubsection{查詢特定路線變體於指定時段之預估營收}
-% 說明查詢目的、涉及的 Tables 與結果截圖
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{bus_specification.png}
+  \caption{查詢「查詢公車規格」執行結果}
+  \label{fig:bus_specifications}
+\end{figure}
+
+\subsubsection{查詢指定路線變體於特定期間的估算營收}
+\begin{itemize}
+  \item \textbf{查詢目的}：依路線編號（\texttt{@line\_id}）、路線變體編號（\texttt{@route\_id}）與時間區間（\texttt{@from\_at} 至 \texttt{@to\_at}），統計該變體的電子票證乘車筆數與估算營收。
+  \item \textbf{涉及資料表}：\texttt{routes}、\texttt{lines}、\texttt{trips}、\texttt{passenger\_rides}、\texttt{smart\_card}、\texttt{smart\_card\_types}。
+  \item \textbf{查詢邏輯與功能說明（簡單查詢）}：以 \texttt{routes} 鎖定指定變體，依車次的預定發車時間篩選區間，包含起點並排除終點。透過 \texttt{LEFT JOIN} 串接車次、乘車紀錄及票證資料，再用 \texttt{COUNT} 統計乘車筆數、用 \texttt{SUM} 加總基本票價。若變體存在但期間內無乘車紀錄，則回傳 0 筆及 0.00 元。
+\end{itemize}
 \vscodefile{queries/estimated\_revenue\_by\_route\_variant.sql}{mysql}{../queries/estimated_revenue_by_route_variant.sql}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{estimated_revenue_by_route_variant.png}
+  \caption{查詢「查詢指定路線變體於特定期間的估算營收」執行結果}
+  \label{fig:estimated_revenue_by_route_variant}
+\end{figure}
 
 \subsubsection{查詢特定時段內特定路線之總載客量}
 \begin{itemize}
@@ -56,11 +78,22 @@
 
 \subsection{中等查詢}
 
-\subsubsection{查詢經過特定站位的所有公車路線}
-% 說明 Subquery（EXISTS）的功能、涉及的 Tables 與執行結果截圖
+\subsubsection{查詢經過指定站牌的所有公車路線}
+\begin{itemize}
+  \item \textbf{查詢目的}：輸入站點編號（\texttt{@station\_id}）與站牌編號（\texttt{@stop\_id}），查出所有停靠該站牌的公車路線。
+  \item \textbf{涉及資料表}：\texttt{lines}、\texttt{route\_stop\_orders}。
+  \item \textbf{查詢邏輯與功能說明（中等查詢）}：以 \texttt{lines} 為主表，使用 \texttt{EXISTS} 相關子查詢（下方\textcolor{subquery-l1-fg}{\textbf{藍色底色}}，第 9--15 行）檢查該路線是否有符合指定站牌的停靠紀錄，並回傳路線編號與名稱。即使同一路線有多個變體停靠該站牌，結果也只列一次。
+\end{itemize}
 \vscodeslice[slice-top={queries/station\_stop.sql}]{firstline=1,lastline=8,firstnumber=1}{mysql}{../queries/station_stop.sql}
 \vscodeslice[slice-mid,slice-sub={subquery-l1-fg}{subquery-l1-bg}]{firstline=9,lastline=15,firstnumber=9}{mysql}{../queries/station_stop.sql}
 \vscodeslice[slice-bot]{firstline=16,lastline=16,firstnumber=16}{mysql}{../queries/station_stop.sql}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{station_stop.png}
+  \caption{查詢「查詢經過指定站牌的所有公車路線」執行結果}
+  \label{fig:station_stop}
+\end{figure}
 
 \subsubsection{查看特定路線的所有目前公車位置}
 \begin{itemize}
@@ -171,11 +204,22 @@
   \label{fig:company_statistics}
 \end{figure}
 
-\subsubsection{查詢路線行駛中車次之最近到站站牌}
-% 需分別說明各層 Subquery / CTE 的功能與中間結果截圖
+\subsubsection{查詢指定路線各車次最近抵達的站牌}
+\begin{itemize}
+  \item \textbf{查詢目的}：依指定路線編號（\texttt{@line\_id}）與查詢基準時間（\texttt{@as\_of}），查看當時各行駛中車次最近抵達的站牌，亦可用 \texttt{@route\_id} 限定路線變體。
+  \item \textbf{涉及資料表}：\texttt{trips}、\texttt{bus\_arrivals}、\texttt{route\_stop\_orders}、\texttt{stations}、\texttt{lines}、\texttt{routes}。
+  \item \textbf{查詢邏輯與功能說明（進階查詢：Subquery、CTE 與視窗函數）}：先以 Subquery（下方\textcolor{subquery-l1-fg}{\textbf{藍色底色}}，第 7--15 行）自動選取基準到站時間，接著以 CTE \texttt{active\_trips}（下方\textcolor{subquery-l2-fg}{\textbf{橘色底色}}，第 21--28 行）篩出基準時間已發車且尚未結束的車次，再用 CTE \texttt{ranked\_arrivals}（下方\textcolor{subquery-l3-fg}{\textbf{紫色底色}}，第 29--41 行）搭配 \texttt{ROW\_NUMBER()} 選出各車次截至該時間的最新到站紀錄，最後於外層主查詢依路線變體與站序取得站牌資訊，並以 \texttt{LEFT JOIN} 保留尚無到站紀錄的車次。
+\end{itemize}
 \vscodeslice[slice-top={queries/latest\_stop\_arrival\_by\_route.sql}]{firstline=1,lastline=6,firstnumber=1}{mysql}{../queries/latest_stop_arrival_by_route.sql}
 \vscodeslice[slice-mid,slice-sub={subquery-l1-fg}{subquery-l1-bg}]{firstline=7,lastline=15,firstnumber=7}{mysql}{../queries/latest_stop_arrival_by_route.sql}
 \vscodeslice[slice-mid]{firstline=17,lastline=20,firstnumber=17}{mysql}{../queries/latest_stop_arrival_by_route.sql}
 \vscodeslice[slice-mid,slice-sub={subquery-l2-fg}{subquery-l2-bg}]{firstline=21,lastline=28,firstnumber=21}{mysql}{../queries/latest_stop_arrival_by_route.sql}
 \vscodeslice[slice-mid,slice-sub={subquery-l3-fg}{subquery-l3-bg}]{firstline=29,lastline=41,firstnumber=29}{mysql}{../queries/latest_stop_arrival_by_route.sql}
 \vscodeslice[slice-bot]{firstline=42,lastline=68,firstnumber=42}{mysql}{../queries/latest_stop_arrival_by_route.sql}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{latest_stop_arrival_by_route.png}
+  \caption{查詢「查詢指定路線各車次最近抵達的站牌」執行結果}
+  \label{fig:latest_stop_arrival_by_route}
+\end{figure}
