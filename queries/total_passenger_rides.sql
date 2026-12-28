@@ -18,7 +18,7 @@ INNER JOIN trips AS t
     ON l.line_id = t.line_id
 INNER JOIN passenger_rides AS pr
     ON t.trip_id = pr.trip_id
- WHERE l.line_id = @line_id
+WHERE l.line_id = @line_id
   AND t.actual_start_time < @range_end
   AND (
         t.actual_end_time >= @range_start
@@ -26,4 +26,4 @@ INNER JOIN passenger_rides AS pr
       )
 GROUP BY
     l.line_id,
-    l.name
+    l.name;

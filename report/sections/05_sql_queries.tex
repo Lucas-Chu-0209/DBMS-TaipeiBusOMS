@@ -27,7 +27,7 @@
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{route_stops.png}
-  \caption{查詢「查詢特定公車路線的所有站牌與座標」執行結果}
+  \caption{查詢「查詢特定公車動線的所有站牌與座標」執行結果}
   \label{fig:route_stops}
 \end{figure}
 
@@ -49,7 +49,7 @@
 \subsubsection{查詢指定路線變體於特定期間的估算營收}
 \begin{itemize}
   \item \textbf{查詢目的}：依路線編號（\texttt{@line\_id}）、路線變體編號（\texttt{@route\_id}）與時間區間（\texttt{@from\_at} 至 \texttt{@to\_at}），統計該變體的電子票證乘車筆數與估算營收。
-  \item \textbf{涉及資料表}：\texttt{routes}、\texttt{lines}、\texttt{trips}、\texttt{passenger\_rides}、\texttt{smart\_card}、\texttt{smart\_card\_types}。
+  \item \textbf{涉及資料表}：\texttt{routes}、\allowbreak\texttt{lines}、\allowbreak\texttt{trips}、\allowbreak\texttt{passenger\_rides}、\allowbreak\texttt{smart\_card}、\allowbreak\texttt{smart\_card\_types}。
   \item \textbf{查詢邏輯與功能說明（簡單查詢）}：以 \texttt{routes} 鎖定指定變體，依車次的預定發車時間篩選區間，包含起點並排除終點。透過 \texttt{LEFT JOIN} 串接車次、乘車紀錄及票證資料，再用 \texttt{COUNT} 統計乘車筆數、用 \texttt{SUM} 加總基本票價。若變體存在但期間內無乘車紀錄，則回傳 0 筆及 0.00 元。
 \end{itemize}
 \vscodefile{queries/estimated\_revenue\_by\_route\_variant.sql}{mysql}{../queries/estimated_revenue_by_route_variant.sql}
@@ -65,7 +65,7 @@
 \begin{itemize}
   \item \textbf{查詢目的}：依指定路線編號（\texttt{@line\_id}）與日期區間（\texttt{@start\_date} 至 \texttt{@end\_date}，換算為 \texttt{@range\_start} 與 \texttt{@range\_end} 並將結束日加 1 天作為上限），計算該路線在重疊行駛時段內的總乘車人次（\texttt{total\_passenger\_rides}）。
   \item \textbf{涉及資料表}：\texttt{lines}、\texttt{trips}、\texttt{passenger\_rides}。
-  \item \textbf{查詢邏輯與功能說明（簡單查詢）}：以 \texttt{lines} 為主表，透過兩次 \texttt{INNER JOIN} 串聯 \texttt{trips} 與 \texttt{passenger\_rides}；在 \texttt{WHERE} 篩選 \texttt{l.line\_id = @line\_id} 且班次起迄與查詢區間重疊（\texttt{t.actual\_start\_time < @range\_end} 且 \texttt{t.actual\_end\_time >= @range\_start} 或結束時間為 \texttt{NULL}），最後依 \texttt{l.line\_id}、\texttt{l.name} 分組並以 \texttt{COUNT(pr.ride\_id)} 彙總載客量。
+  \item \textbf{查詢邏輯與功能說明（簡單查詢）}：以 \texttt{lines} 為主表，透過兩次 \texttt{INNER JOIN} 串聯 \texttt{trips} 與 \texttt{passenger\_rides}；在 \texttt{WHERE} 篩選 \texttt{l.line\_id = @line\_id} 且班次起迄與查詢區間重疊（\allowbreak\texttt{t.actual\_start\_time < @range\_end} 且 \allowbreak\texttt{t.actual\_end\_time >= @range\_start} 或結束時間為 \texttt{NULL}），最後依 \texttt{l.line\_id}、\texttt{l.name} 分組並以 \texttt{COUNT(pr.ride\_id)} 彙總載客量。
 \end{itemize}
 \vscodefile{queries/total\_passenger\_rides.sql}{mysql}{../queries/total_passenger_rides.sql}
 
@@ -102,7 +102,7 @@
   \item \textbf{Subquery 層次與功能說明（中等查詢）}：
   \begin{itemize}
     \item \textcolor{subquery-l1-fg}{\textbf{內層 Subquery（\texttt{latest\_loc}，第 20--27 行，藍底標示）}}：從 \texttt{bus\_locations} 篩選出時間早於或等於 \texttt{@as\_of} 的定位紀錄，並以 \texttt{GROUP BY trip\_id} 搭配 \texttt{MAX(time)} 計算每趟車次截至該時間點為止的「最新定位時間」。
-    \item \textcolor{subquery-main-fg}{\textbf{外層主查詢（第 9--19、28--33 行）}}：串聯 \texttt{trips} 與 \texttt{buses} 取得指定路線（\texttt{t.line\_id = @line\_id}）且於 \texttt{@as\_of} 正在行駛中之車次與車牌，再以 \texttt{(trip\_id, latest\_time)} 連接內層結果，精準取出每輛車最新一筆的經緯度與更新時間，並依更新時間由新到舊排序輸出。
+    \item \textcolor{subquery-main-fg}{\textbf{外層主查詢（第 9--19、28--33 行）}}：串聯 \texttt{trips} 與 \texttt{buses} 取得指定路線（\allowbreak\texttt{t.line\_id = @line\_id}）且於 \texttt{@as\_of} 正在行駛中之車次與車牌，再以 \allowbreak\texttt{(trip\_id, latest\_time)} 連接內層結果，精準取出每輛車最新一筆的經緯度與更新時間，並依更新時間由新到舊排序輸出。
   \end{itemize}
 \end{itemize}
 
@@ -144,7 +144,7 @@
   \item \textbf{涉及資料表}：\texttt{drivers}、\texttt{trips}、\texttt{driver\_violations}。
   \item \textbf{Subquery 層次與功能說明（中等查詢）}：
   \begin{itemize}
-    \item \textcolor{subquery-l1-fg}{\textbf{內層 Subquery（\texttt{sub}，第 27--46 行，藍底標示）}}：將 \texttt{trips} 與 \texttt{driver\_violations} 依 \texttt{trip\_id} 做 \texttt{INNER JOIN}，篩選指定司機（\texttt{t.driver\_id = @driver\_id}）且與查詢區間有重疊的班次（\texttt{t.actual\_start\_time < @to\_at} 且 \texttt{t.actual\_end\_time >= @from\_at} 或結束時間為 \texttt{NULL}），帶出班次起迄與違規欄位。
+    \item \textcolor{subquery-l1-fg}{\textbf{內層 Subquery（\texttt{sub}，第 27--46 行，藍底標示）}}：將 \texttt{trips} 與 \allowbreak\texttt{driver\_violations} 依 \texttt{trip\_id} 做 \texttt{INNER JOIN}，篩選指定司機（\allowbreak\texttt{t.driver\_id = @driver\_id}）且與查詢區間有重疊的班次（\allowbreak\texttt{t.actual\_start\_time < @to\_at} 且 \allowbreak\texttt{t.actual\_end\_time >= @from\_at} 或結束時間為 \texttt{NULL}），帶出班次起迄與違規欄位。
     \item \textcolor{subquery-main-fg}{\textbf{外層主查詢（第 15--26、47 行）}}：將 \texttt{drivers} 與內層結果 \texttt{sub} 依 \texttt{driver\_id} 串聯，補齊司機基本資料（\texttt{driver\_id}、\texttt{name}、\texttt{company\_id}）並輸出違規與班次明細。
   \end{itemize}
 \end{itemize}
@@ -164,15 +164,16 @@
 \subsubsection{即時公車載客率與擁擠度分析}
 此 Query 根據公車 ID 查詢目前正在行駛的車次，並利用乘客的上下車紀錄計算目前車上的乘客數，再根據公車的座位數與站位數計算擁擠度，最後使用 \texttt{CASE WHEN} 將結果分為輕鬆、中等及擁擠三個等級。
 
-在查詢開始時，使用了一個 Subquery（下方\textcolor{subquery-l1-fg}{\textbf{藍色底色}}，第 6--16 行）自動取得目前正在行駛的公車 ID。這個 Subquery 會先從 \texttt{trips} 資料表中找出已經出發且尚未結束的車次，再依照出發時間排序，選出一筆資料作為測試對象。這樣在測試 SQL 時就不需要每次手動輸入公車 ID。實際系統使用時，則可以直接由使用者輸入要查詢的公車 ID。
+在查詢開始時，使用了一個 Subquery（下方\textcolor{subquery-l1-fg}{\textbf{藍色底色}}，第 7--17 行）自動取得目前正在行駛的公車 ID。這個 Subquery 會先從 \texttt{trips} 資料表中找出已經出發且尚未結束的車次，再依照出發時間排序，選出一筆資料作為測試對象。這樣在測試 SQL 時就不需要每次手動輸入公車 ID。實際系統使用時，則可以直接由使用者輸入要查詢的公車 ID。
 
-接著透過兩個 CTE 分別處理：先以 \texttt{current\_trip}（下方\textcolor{subquery-l2-fg}{\textbf{橘色底色}}，第 18--31 行）取得該公車目前的車次，再以 \texttt{occupancy}（下方\textcolor{subquery-l3-fg}{\textbf{紫色底色}}，第 32--61 行）計算公車的載客容量與乘客紀錄。最後於外層主查詢計算車上乘客數與最大載客容量的比例，判斷目前的擁擠程度。
+接著透過兩個 CTE 分別處理：先以 \texttt{current\_trip}（下方\textcolor{subquery-l2-fg}{\textbf{橘色底色}}，第 19--32 行）取得該公車目前的車次，再以 \texttt{occupancy}（下方\textcolor{subquery-l3-fg}{\textbf{紫色底色}}，第 33--62 行）計算公車的載客容量與乘客紀錄。最後於外層主查詢計算車上乘客數與最大載客容量的比例，判斷目前的擁擠程度。
 
-\vscodeslice[slice-top={queries/bus\_occupancy.sql}]{firstline=1,lastline=5,firstnumber=1}{mysql}{../queries/bus_occupancy.sql}
-\vscodeslice[slice-mid,slice-sub={subquery-l1-fg}{subquery-l1-bg}]{firstline=6,lastline=16,firstnumber=6}{mysql}{../queries/bus_occupancy.sql}
-\vscodeslice[slice-mid,slice-sub={subquery-l2-fg}{subquery-l2-bg}]{firstline=18,lastline=31,firstnumber=18}{mysql}{../queries/bus_occupancy.sql}
-\vscodeslice[slice-mid,slice-sub={subquery-l3-fg}{subquery-l3-bg}]{firstline=32,lastline=61,firstnumber=32}{mysql}{../queries/bus_occupancy.sql}
-\vscodeslice[slice-bot]{firstline=63,lastline=91,firstnumber=63}{mysql}{../queries/bus_occupancy.sql}
+\vscodeslice[slice-top={queries/bus\_occupancy.sql}]{firstline=1,lastline=6,firstnumber=1}{mysql}{../queries/bus_occupancy.sql}
+\vscodeslice[slice-mid,slice-sub={subquery-l1-fg}{subquery-l1-bg}]{firstline=7,lastline=17,firstnumber=7}{mysql}{../queries/bus_occupancy.sql}
+\vscodeslice[slice-mid]{firstline=18,lastline=18,firstnumber=18}{mysql}{../queries/bus_occupancy.sql}
+\vscodeslice[slice-mid,slice-sub={subquery-l2-fg}{subquery-l2-bg}]{firstline=19,lastline=32,firstnumber=19}{mysql}{../queries/bus_occupancy.sql}
+\vscodeslice[slice-mid,slice-sub={subquery-l3-fg}{subquery-l3-bg}]{firstline=33,lastline=62,firstnumber=33}{mysql}{../queries/bus_occupancy.sql}
+\vscodeslice[slice-bot]{firstline=63,lastline=92,firstnumber=63}{mysql}{../queries/bus_occupancy.sql}
 
 \begin{figure}[H]
   \centering
@@ -190,12 +191,15 @@
 
 最後，透過 \texttt{LEFT JOIN} 將統計結果與客運公司資料表連接，再利用 \texttt{GROUP BY} 計算各公司的事故率、載客人次及違規率。使用 \texttt{COALESCE} 處理沒有紀錄的情況，並透過 \texttt{NULLIF} 避免分母為零所造成的計算錯誤。
 
-\vscodeslice[slice-top={queries/company\_statistics.sql}]{firstline=1,lastline=9,firstnumber=1}{mysql}{../queries/company_statistics.sql}
+\vscodeslice[slice-top={queries/company\_statistics.sql}]{firstline=1,lastline=10,firstnumber=1}{mysql}{../queries/company_statistics.sql}
 \vscodeslice[slice-mid,slice-sub={subquery-l1-fg}{subquery-l1-bg}]{firstline=11,lastline=24,firstnumber=11}{mysql}{../queries/company_statistics.sql}
+\vscodeslice[slice-mid]{firstline=25,lastline=25,firstnumber=25}{mysql}{../queries/company_statistics.sql}
 \vscodeslice[slice-mid,slice-sub={subquery-l2-fg}{subquery-l2-bg}]{firstline=26,lastline=34,firstnumber=26}{mysql}{../queries/company_statistics.sql}
+\vscodeslice[slice-mid]{firstline=35,lastline=35,firstnumber=35}{mysql}{../queries/company_statistics.sql}
 \vscodeslice[slice-mid,slice-sub={subquery-l3-fg}{subquery-l3-bg}]{firstline=36,lastline=44,firstnumber=36}{mysql}{../queries/company_statistics.sql}
+\vscodeslice[slice-mid]{firstline=45,lastline=45,firstnumber=45}{mysql}{../queries/company_statistics.sql}
 \vscodeslice[slice-mid,slice-sub={subquery-main-fg}{subquery-main-bg}]{firstline=46,lastline=54,firstnumber=46}{mysql}{../queries/company_statistics.sql}
-\vscodeslice[slice-bot]{firstline=56,lastline=104,firstnumber=56}{mysql}{../queries/company_statistics.sql}
+\vscodeslice[slice-bot]{firstline=55,lastline=104,firstnumber=55}{mysql}{../queries/company_statistics.sql}
 
 \begin{figure}[H]
   \centering
@@ -207,12 +211,12 @@
 \subsubsection{查詢指定路線各車次最近抵達的站牌}
 \begin{itemize}
   \item \textbf{查詢目的}：依指定路線編號（\texttt{@line\_id}）與查詢基準時間（\texttt{@as\_of}），查看當時各行駛中車次最近抵達的站牌，亦可用 \texttt{@route\_id} 限定路線變體。
-  \item \textbf{涉及資料表}：\texttt{trips}、\texttt{bus\_arrivals}、\texttt{route\_stop\_orders}、\texttt{stations}、\texttt{lines}、\texttt{routes}。
+  \item \textbf{涉及資料表}：\texttt{trips}、\allowbreak\texttt{bus\_arrivals}、\allowbreak\texttt{route\_stop\_orders}、\allowbreak\texttt{stations}、\allowbreak\texttt{lines}、\allowbreak\texttt{routes}。
   \item \textbf{查詢邏輯與功能說明（進階查詢：Subquery、CTE 與視窗函數）}：先以 Subquery（下方\textcolor{subquery-l1-fg}{\textbf{藍色底色}}，第 7--15 行）自動選取基準到站時間，接著以 CTE \texttt{active\_trips}（下方\textcolor{subquery-l2-fg}{\textbf{橘色底色}}，第 21--28 行）篩出基準時間已發車且尚未結束的車次，再用 CTE \texttt{ranked\_arrivals}（下方\textcolor{subquery-l3-fg}{\textbf{紫色底色}}，第 29--41 行）搭配 \texttt{ROW\_NUMBER()} 選出各車次截至該時間的最新到站紀錄，最後於外層主查詢依路線變體與站序取得站牌資訊，並以 \texttt{LEFT JOIN} 保留尚無到站紀錄的車次。
 \end{itemize}
 \vscodeslice[slice-top={queries/latest\_stop\_arrival\_by\_route.sql}]{firstline=1,lastline=6,firstnumber=1}{mysql}{../queries/latest_stop_arrival_by_route.sql}
 \vscodeslice[slice-mid,slice-sub={subquery-l1-fg}{subquery-l1-bg}]{firstline=7,lastline=15,firstnumber=7}{mysql}{../queries/latest_stop_arrival_by_route.sql}
-\vscodeslice[slice-mid]{firstline=17,lastline=20,firstnumber=17}{mysql}{../queries/latest_stop_arrival_by_route.sql}
+\vscodeslice[slice-mid]{firstline=16,lastline=20,firstnumber=16}{mysql}{../queries/latest_stop_arrival_by_route.sql}
 \vscodeslice[slice-mid,slice-sub={subquery-l2-fg}{subquery-l2-bg}]{firstline=21,lastline=28,firstnumber=21}{mysql}{../queries/latest_stop_arrival_by_route.sql}
 \vscodeslice[slice-mid,slice-sub={subquery-l3-fg}{subquery-l3-bg}]{firstline=29,lastline=41,firstnumber=29}{mysql}{../queries/latest_stop_arrival_by_route.sql}
 \vscodeslice[slice-bot]{firstline=42,lastline=68,firstnumber=42}{mysql}{../queries/latest_stop_arrival_by_route.sql}

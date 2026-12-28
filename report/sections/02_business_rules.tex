@@ -68,7 +68,7 @@
     \item 緯度 (\texttt{latitude})
   \end{enumerate}
 
-  \item 車次 (\texttt{trips})——公車動線之實際行駛之車次，本項係指一次公車發車行駛一公車動線之紀錄，並指派一名駕駛長（以駕駛長之排班紀錄之）駕駛一公車，例如「早上8點黃某駕駛長駕駛車牌號碼EAL--1615之公車行駛284號去程之動線」
+  \item 車次 (\texttt{trips})——公車動線之實際行駛之車次，本項係指一次公車發車行駛一公車動線之紀錄，並指派一名駕駛長（以駕駛長之排班紀錄之）駕駛一公車，例如「早上8點黃某駕駛長駕駛車牌號碼EAL-1615之公車行駛284號去程之動線」
   \begin{enumerate}[label=\alph*.]
     \item 車次ID (\texttt{trip\_id})
     \item 公車路線ID (\texttt{line\_id})
@@ -171,7 +171,7 @@
     \item 車身長度 (\texttt{length\_metres})
     \item 是否低底盤 (\texttt{is\_low\_deck})
     \item 站位數 (\texttt{standing\_capacity})
-    \item 坐位數 (\texttt{seating\_capacity})
+    \item 座位數 (\texttt{seating\_capacity})
     \item 動力（汽油、柴油、混合、電力）(\texttt{powertrain\_type})
     \item 類型（甲乙丙丁）(\texttt{vehicle\_class})
   \end{enumerate}
@@ -202,10 +202,10 @@
 
 \subsubsection{Line, Route, and Stop Management}
 \begin{description}[style=nextline]
-  \item[BR08 --- Line and Route] Each bus line may contain zero or more routes. Each route must belong to exactly one bus line.
+  \item[BR08 --- Line and Route] Each bus line must contain one or more routes. Each route must belong to exactly one bus line.
   \item[BR09 --- Station and Stop] Each station may contain zero or more stops. Each stop must belong to exactly one station.
-  \item[BR10 --- Route and Route Stop Order] Each route may contain zero or more route stop order records. Each route stop order record must belong to exactly one route.
-  \item[BR11 --- Stop and Route Stop Order] Each stop may appear in zero or more route stop order records. Each route stop order record must refer to exactly one stop.
+  \item[BR10 --- Route and Route Stop Order] Each route must contain one or more route stop order records. Each route stop order record must belong to exactly one route.
+  \item[BR11 --- Stop and Route Stop Order] Each stop must appear in one or more route stop order records. Each route stop order record must refer to exactly one stop.
   \item[BR12 --- Route and Buffer Start Stop] Each route may designate zero or one of its route stop order records as its buffer start stop. A route stop order record may serve as the buffer start stop of its associated route.
   \item[BR13 --- Route and Buffer End Stop] Each route may designate zero or one of its route stop order records as its buffer end stop. A route stop order record may serve as the buffer end stop of its associated route.
 \end{description}

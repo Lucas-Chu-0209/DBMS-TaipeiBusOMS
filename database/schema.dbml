@@ -1,6 +1,6 @@
-Project project_name {
+Project TaipeiBusOMS {
   database_type: 'MySQL'
-  Note: 'Description of the project'
+  Note: 'Greater Taipei Real-Time Bus Operations Management System'
 }
 
 enum city{

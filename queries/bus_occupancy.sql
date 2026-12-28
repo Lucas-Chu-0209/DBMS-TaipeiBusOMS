@@ -1,3 +1,4 @@
+-- Query Level: 進階 (Advanced)
 -- Purpose: 查詢特定公車目前的擁擠度
 -- Input: bus_id
 

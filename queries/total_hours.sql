@@ -7,9 +7,9 @@ SET @end_date = '2026-12-26';
 # 將起始日期和(結束日期+1)轉換成完整時間格式
 SET @from_at = TIMESTAMP(@start_date, '00:00:00'); 
 SET @to_at = TIMESTAMP(DATE_ADD(@end_date, INTERVAL 1 DAY), '00:00:00');
-	
-	# 選取資料：driver_id, name, total_hours
-	SELECT
+
+# 選取資料：driver_id, name, total_hours
+SELECT
    d.driver_id,
    d.name,
    # 計算特定時段內司機總值班時數
