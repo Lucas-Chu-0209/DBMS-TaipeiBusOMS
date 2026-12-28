@@ -17,10 +17,10 @@
   \label{fig:company_routes}
 \end{figure}
 
-\subsubsection{查詢特定公車路線的所有站牌與座標}
-此 Query 根據輸入的公車路線 ID，查詢該路線經過的所有站牌名稱及其經緯度，並依照不同動線及停靠順序排列，方便後續在地圖上呈現公車行駛路線。
-在查詢開始時，同樣使用 Subquery 從 \texttt{route\_stop\_orders} 資料表中選出一個存在的 \texttt{line\_id}，作為測試時使用的路線 ID，避免因輸入不存在的路線而查不到資料。這個 Subquery 主要是為了方便測試，實際使用時可以直接由使用者指定路線。
-主要查詢則透過 \texttt{JOIN} 連接三個資料表。\texttt{route\_stop\_orders} 用來取得路線及站牌的停靠順序，\texttt{stations} 用來取得站牌名稱，而 \texttt{stops} 則提供站牌的經緯度。由於 \texttt{stops} 的主鍵由 \texttt{station\_id} 和 \texttt{stop\_id} 組成，因此 \texttt{JOIN} 時需要同時比對這兩個欄位，才能正確取得對應的位置。
+\subsubsection{查詢特定公車動線的所有站牌與座標}
+此 Query 根據輸入的公車路線 ID（\texttt{@line\_id}）與公車動線 ID（\texttt{@route\_id}），查詢該動線經過的所有停靠順序、站牌名稱及其經緯度，並依照停靠順序排列，方便後續在地圖上呈現公車行駛路線。
+
+主要查詢透過 \texttt{JOIN} 連接三個資料表：\texttt{route\_stop\_orders} 用來取得動線及站牌的停靠順序（\texttt{stop\_order}），\texttt{stations} 用來取得站牌名稱，而 \texttt{stops} 則提供站牌的經緯度。由於 \texttt{stops} 的主鍵由 \texttt{station\_id} 和 \texttt{stop\_id} 組成，因此 \texttt{JOIN} 時需要同時比對這兩個欄位，才能正確取得對應的位置。
 
 \vscodefile{queries/route\_stops.sql}{mysql}{../queries/route_stops.sql}
 
