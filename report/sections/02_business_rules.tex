@@ -3,7 +3,7 @@
 
 \subsection{Definitions}
 \begin{enumerate}
-  \item 客運公司 (\texttt{company})——以營利為目的，管理和運營公車之商業實體
+  \item 客運公司 (\texttt{companies})——以營利為目的，管理和運營公車之商業實體
   \begin{enumerate}[label=\alph*.]
     \item 客運公司ID (\texttt{company\_id})
     \item 名稱 (\texttt{name})
@@ -38,6 +38,7 @@
   \begin{enumerate}[label=\alph*.]
     \item 公車路線ID (\texttt{line\_id})
     \item 公車動線ID (\texttt{route\_id})
+    \item 客運公司ID (\texttt{company\_id})
     \item 緩衝區起點公車動線停靠點順序ID (\texttt{buffer\_start\_stop\_order\_id})
     \item 緩衝區終點公車動線停靠點順序ID (\texttt{buffer\_end\_stop\_order\_id})
     \item 類型（正線、區間、直達、繞駛）(\texttt{route\_type})
@@ -46,9 +47,11 @@
 
   \item 公車動線停靠點順序 (\texttt{route\_stop\_orders})——前項動線之停靠點和順序之關係，例如「台電大樓是1號公車去程的第16站」「捷運公館站是1號公車去程的第17站」「捷運公館站是284號公車去程的第63站」
   \begin{enumerate}[label=\alph*.]
-    \item 公車動線ID (\texttt{line\_id})
-    \item 公車停靠點ID (\texttt{route\_id})
-    \item 順序 (\texttt{stop\_id})
+    \item 公車路線ID (\texttt{line\_id})
+    \item 公車動線ID (\texttt{route\_id})
+    \item 停靠順序 (\texttt{stop\_order})
+    \item 公車停靠站ID (\texttt{station\_id})
+    \item 公車停靠點ID (\texttt{stop\_id})
   \end{enumerate}
 
   \item 公車停靠站 (\texttt{stations})——以一名稱供乘客辨認之停靠站，例如「台北車站（忠孝）」「台北車站（承德）」「仁愛林森路口」「台大醫院」
@@ -65,10 +68,11 @@
     \item 緯度 (\texttt{latitude})
   \end{enumerate}
 
-  \item 車次 (\texttt{trip})——公車動線之實際行駛之車次，本項係指一次公車發車行駛一公車動線之紀錄，並指派一名駕駛長（以駕駛長之排班紀錄之）駕駛一公車，例如「早上8點黃某駕駛長駕駛車牌號碼EAL--1615之公車行駛284號去程之動線」
+  \item 車次 (\texttt{trips})——公車動線之實際行駛之車次，本項係指一次公車發車行駛一公車動線之紀錄，並指派一名駕駛長（以駕駛長之排班紀錄之）駕駛一公車，例如「早上8點黃某駕駛長駕駛車牌號碼EAL--1615之公車行駛284號去程之動線」
   \begin{enumerate}[label=\alph*.]
     \item 車次ID (\texttt{trip\_id})
-    \item 公車動線ID (\texttt{line\_id})
+    \item 公車路線ID (\texttt{line\_id})
+    \item 公車動線ID (\texttt{route\_id})
     \item 公車ID (\texttt{bus\_id})
     \item 駕駛長ID (\texttt{driver\_id})
     \item 駕駛長排班ID (\texttt{driver\_shift\_id})
@@ -78,7 +82,7 @@
     \item 實際結束時間 (\texttt{actual\_end\_time})
   \end{enumerate}
 
-  \item 駕駛長排班——駕駛長進公司打卡開始上班及下班打卡之紀錄
+  \item 駕駛長排班 (\texttt{driver\_shifts})——駕駛長進公司打卡開始上班及下班打卡之紀錄
   \begin{enumerate}[label=\alph*.]
     \item 駕駛長排班ID (\texttt{driver\_shift\_id})
     \item 駕駛長ID (\texttt{driver\_id})
@@ -97,7 +101,7 @@
     \item 違規裁罰 (\texttt{fine\_amount})
   \end{enumerate}
 
-  \item 客訴紀錄——民眾投訴之紀錄
+  \item 客訴紀錄 (\texttt{passenger\_complaints})——民眾投訴之紀錄
   \begin{enumerate}[label=\alph*.]
     \item 客訴紀錄ID (\texttt{complaint\_id})
     \item 車次ID (\texttt{trip\_id})
@@ -105,14 +109,14 @@
     \item 處理狀態 (\texttt{status})
   \end{enumerate}
 
-  \item 事故紀錄——公車車禍事故紀錄
+  \item 事故紀錄 (\texttt{accident\_records})——公車車禍事故紀錄
   \begin{enumerate}[label=\alph*.]
     \item 事故紀錄ID (\texttt{accident\_id})
     \item 車次ID (\texttt{trip\_id})
     \item 事故事實 (\texttt{description})
   \end{enumerate}
 
-  \item 電子票證種類
+  \item 電子票證種類 (\texttt{smart\_card\_types})
   \begin{enumerate}[label=\alph*.]
     \item 電子票證種類ID (\texttt{card\_type\_id})
     \item 身分別 (\texttt{identity\_type})
@@ -120,29 +124,33 @@
     \item 發卡公司 (\texttt{issuer\_name})
   \end{enumerate}
 
-  \item 電子票證
+  \item 電子票證 (\texttt{smart\_card})
   \begin{enumerate}[label=\alph*.]
     \item 電子票證ID (\texttt{card\_id})
     \item 電子票證種類ID (\texttt{card\_type\_id})
   \end{enumerate}
 
-  \item 乘坐紀錄——乘客搭乘之紀錄
+  \item 乘坐紀錄 (\texttt{passenger\_rides})——乘客搭乘之紀錄
   \begin{enumerate}[label=\alph*.]
     \item 乘坐紀錄ID (\texttt{ride\_id})
     \item 電子票證ID (\texttt{card\_id})
     \item 車次ID (\texttt{trip\_id})
-    \item 停靠點ID（上車站點）(\texttt{board\_stop\_order})
-    \item 停靠點ID（下車站點）(\texttt{alight\_stop\_order})
+    \item 公車路線ID (\texttt{line\_id})
+    \item 公車動線ID (\texttt{route\_id})
+    \item 停靠點順序（上車站點）(\texttt{board\_stop\_order})
+    \item 停靠點順序（下車站點）(\texttt{alight\_stop\_order})
   \end{enumerate}
 
-  \item 歷史到站紀錄——某一車次之公車行駛至某站牌位之時間紀錄
+  \item 歷史到站紀錄 (\texttt{bus\_arrivals})——某一車次之公車行駛至某站牌位之時間紀錄
   \begin{enumerate}[label=\alph*.]
-    \item 站牌位ID (\texttt{stop\_order})
     \item 車次ID (\texttt{trip\_id})
+    \item 公車路線ID (\texttt{line\_id})
+    \item 公車動線ID (\texttt{route\_id})
+    \item 停靠順序 (\texttt{stop\_order})
     \item 時間 (\texttt{time})
   \end{enumerate}
 
-  \item 定位紀錄——某一車次之公車在該時間之位置資訊，此為行駛中公車定時上傳之資訊。
+  \item 定位紀錄 (\texttt{bus\_locations})——某一車次之公車在該時間之位置資訊，此為行駛中公車定時上傳之資訊。
   \begin{enumerate}[label=\alph*.]
     \item 車次ID (\texttt{trip\_id})
     \item 定位ID (\texttt{location\_id})
@@ -152,7 +160,7 @@
     \item 方位 (\texttt{heading\_degree})
   \end{enumerate}
 
-  \item 公車型號
+  \item 公車型號 (\texttt{bus\_models})
   \begin{enumerate}[label=\alph*.]
     \item 公車型號ID (\texttt{bus\_model\_id})
     \item 公車廠牌ID (\texttt{bus\_brand\_id})
@@ -168,7 +176,7 @@
     \item 類型（甲乙丙丁）(\texttt{vehicle\_class})
   \end{enumerate}
 
-  \item 公車廠牌
+  \item 公車廠牌 (\texttt{bus\_brands})
   \begin{enumerate}[label=\alph*.]
     \item 公車廠牌ID (\texttt{bus\_brand\_id})
     \item 名稱 (\texttt{name})
