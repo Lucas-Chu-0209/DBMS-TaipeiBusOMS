@@ -91,7 +91,7 @@
   \item \textbf{Subquery 層次與功能說明（中等查詢）}：
   \begin{itemize}
     \item \textcolor{subquery-l1-fg}{\textbf{內層 Subquery（\texttt{sub}，第 21--40 行，藍底標示）}}：從 \texttt{driver\_shifts} 篩選指定司機且與查詢區間重疊的打卡紀錄（進行中班次以 \texttt{NOW()} 作為上限），並透過 \texttt{GREATEST}、\texttt{LEAST} 與 \texttt{TIMESTAMPDIFF} 計算每筆班次裁切後的有效秒數（\texttt{clipped\_seconds}）。
-    \item \textcolor{subquery-main-fg}{\textbf{外層主查詢（第 12--20、40--44 行）}}：將 \texttt{drivers} 與內層結果 \texttt{sub} 依 \texttt{driver\_id} 連接後，以 \texttt{d.driver\_id}、\texttt{d.name} 分組彙總 \texttt{SUM(sub.clipped\_seconds) / 3600}，並以 \texttt{ROUND(..., 2)} 輸出 \texttt{total\_hours}。
+    \item \textcolor{subquery-main-fg}{\textbf{外層主查詢（第 12--20、41--44 行）}}：將 \texttt{drivers} 與內層結果 \texttt{sub} 依 \texttt{driver\_id} 連接後，以 \texttt{d.driver\_id}、\texttt{d.name} 分組彙總 \texttt{SUM(sub.clipped\_seconds) / 3600}，並以 \texttt{ROUND(..., 2)} 輸出 \texttt{total\_hours}。
   \end{itemize}
 \end{itemize}
 \vscodeslice[slice-top={queries/total\_hours.sql}]{firstline=1,lastline=20,firstnumber=1}{mysql}{../queries/total_hours.sql}
@@ -112,7 +112,7 @@
   \item \textbf{Subquery 層次與功能說明（中等查詢）}：
   \begin{itemize}
     \item \textcolor{subquery-l1-fg}{\textbf{內層 Subquery（\texttt{sub}，第 27--46 行，藍底標示）}}：將 \texttt{trips} 與 \texttt{driver\_violations} 依 \texttt{trip\_id} 做 \texttt{INNER JOIN}，篩選指定司機（\texttt{t.driver\_id = @driver\_id}）且與查詢區間有重疊的班次（\texttt{t.actual\_start\_time < @to\_at} 且 \texttt{t.actual\_end\_time >= @from\_at} 或結束時間為 \texttt{NULL}），帶出班次起迄與違規欄位。
-    \item \textcolor{subquery-main-fg}{\textbf{外層主查詢（第 15--26、46--47 行）}}：將 \texttt{drivers} 與內層結果 \texttt{sub} 依 \texttt{driver\_id} 串聯，補齊司機基本資料（\texttt{driver\_id}、\texttt{name}、\texttt{company\_id}）並輸出違規與班次明細。
+    \item \textcolor{subquery-main-fg}{\textbf{外層主查詢（第 15--26、47 行）}}：將 \texttt{drivers} 與內層結果 \texttt{sub} 依 \texttt{driver\_id} 串聯，補齊司機基本資料（\texttt{driver\_id}、\texttt{name}、\texttt{company\_id}）並輸出違規與班次明細。
   \end{itemize}
 \end{itemize}
 \vscodeslice[slice-top={queries/violation\_records.sql}]{firstline=1,lastline=26,firstnumber=1}{mysql}{../queries/violation_records.sql}
